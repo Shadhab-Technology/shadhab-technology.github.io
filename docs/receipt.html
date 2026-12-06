@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Your receipt · JobTrack</title>
+<link rel="stylesheet" href="receipt.css">
+<script type="module" src="receipt.js"></script>
+</head>
+<body>
+<main>
+<header><p>JobTrack by Shadhab Technology</p><h1>Your receipt</h1></header>
+<p id="message" role="status">Opening the receipt stored in your link…</p>
+<noscript>This receipt needs JavaScript to read the details in your link. Ask the shop for a PDF or paper copy.</noscript>
+<article id="receipt" hidden>
+<h2 id="business"></h2><p id="contact"></p>
+<p id="reference"></p><p id="dates"></p>
+<table><caption>Work agreed</caption><thead><tr><th scope="col">Description</th><th scope="col">Amount</th></tr></thead><tbody id="items"></tbody></table>
+<div class="amounts"><p>Total <strong id="total"></strong></p><p>Paid when issued <strong id="paid"></strong></p><p>Balance when issued <strong id="balance"></strong></p></div>
+<p id="method"></p><p id="footer"></p>
+<h2>Keep this for collection</h2>
+<canvas id="verification-qr" width="280" height="280" aria-label="Receipt QR for the shop to compare with its records" role="img"></canvas>
+<p>Show this QR to the shop. Staff must compare the saved receipt and current collection status. This copy does not prove your identity or that a payment happened.</p>
+<p id="receipt-id"></p>
+<button id="save" type="button">Print / save as PDF</button>
+</article>
+<footer><p>This link contains the receipt copy. Keep it private. The viewer reads it on your device without uploading the receipt details. The website host handles the page request under its own privacy policy.</p><p>Customer name, phone number and private notes are omitted. For corrections or a copy containing those details, contact the shop.</p></footer>
+</main>
+</body>
+</html>
