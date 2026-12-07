@@ -21,6 +21,7 @@
 .journey,[aria-labelledby=benefits]{--accent:#9aa8ff;--on-accent:#0b0d24;--glow:rgba(154,168,255,.16)}
 .print,[aria-labelledby=cost]{--accent:#9fd3b0;--on-accent:#0a1a10;--glow:rgba(159,211,176,.16)}
 [aria-labelledby=install]{--accent:#b9a2ff;--on-accent:#160a2e;--glow:rgba(185,162,255,.16)}
+[aria-labelledby=privacy]{--accent:#9aa8ff;--on-accent:#0b0d24;--glow:rgba(154,168,255,.12)}
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans)}
@@ -108,6 +109,12 @@ section{padding:5rem 0;border-top:1px solid var(--line)}
 .contact{position:relative;text-align:center}
 .contact .glow{inset:0;height:100%}
 .contact p{color:var(--muted)}
+.privacy-copy{max-width:58rem;margin-top:2rem}
+.privacy-copy h3{font-size:1.1rem;letter-spacing:-.01em;margin:1.75rem 0 .5rem}
+.privacy-copy p,.privacy-copy li{color:var(--muted)}
+.privacy-copy ul{padding-left:1.4rem;margin:.5rem 0 1.25rem}
+.privacy-copy strong{color:var(--ink)}
+.privacy-status{border:1px solid var(--line);background:var(--raise);padding:1rem 1.25rem;border-radius:8px;margin-top:1rem}
 footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
 @media (prefers-reduced-motion:no-preference){
@@ -123,16 +130,11 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
   }
 
   /* scrubbed scenes: html.s is added by the script. --p = scene progress 0..1; --t = sub-range 0..1 */
-  .s .scene{height:var(--L)}
-  .s .hero{--L:240svh;--sh:16svh}.s .journey{--L:260svh}.s .print{--L:230svh}
-  .s .stage{position:sticky;top:0;height:100svh;overflow:clip;padding:0 16px;gap:0;justify-content:center}
-  .s :is(.hd,.hp,.copy,.fill,.rc,.pc){--t:clamp(0,(var(--p) - var(--s))/var(--d),1)}
-  .s :is(.hd,.phone,.copy,.rc,.cap,.st b){will-change:transform,opacity}
-  /* hero: headline p0-.4, phone p.2-.6, copy p.7-.95 */
-  .s .hd{--s:0;--d:.4;position:absolute;inset:0;display:grid;place-content:center;padding:0 16px;opacity:calc(1 - var(--t));transform:translateY(calc(var(--t)*-9svh)) scale(calc(1 - var(--t)*.15))}
-  .s .hero .phone{--s:.2;--d:.4;--u:calc(1 - (1 - var(--t))*(1 - var(--t)));position:absolute;left:50%;top:50%;width:min(240px,62vw,26svh);transform:translate(-50%,calc(-50% + (1 - var(--u))*80svh - var(--u)*var(--sh)))}
-  .s .copy{--s:.7;--d:.25;display:block;position:absolute;left:0;right:0;bottom:0;padding:2.5rem 16px 3svh;background:linear-gradient(transparent,var(--bg) 25%);opacity:var(--t);transform:translateY(calc((1 - var(--t))*24px))}
-  .s .copy .lede{font-size:.95rem;line-height:1.4;margin-bottom:0}.s .btns{margin-top:1rem}
+  .s :is(.journey,.print){height:var(--L)}
+  .s .journey{--L:260svh}.s .print{--L:230svh}
+  .s :is(.journey,.print) .stage{position:sticky;top:0;height:100svh;overflow:clip;padding:0 16px;gap:0;justify-content:center}
+  .s :is(.fill,.rc,.pc){--t:clamp(0,(var(--p) - var(--s))/var(--d),1)}
+  .s :is(.journey .phone,.rc,.cap,.st b){will-change:transform,opacity}
   /* journey: chip steps at .22/.47/.72, captions at .30/.63, progress p.05-.95 */
   .s .jp{width:min(220px,60vw,27svh)}
   .s .caps{height:24svh;width:100%;max-width:26rem;align-content:center;margin-bottom:3svh;gap:0}
@@ -150,14 +152,9 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
   .s .pc{--s:0;--d:.2;margin-top:3svh;opacity:var(--t);transform:translateY(calc((1 - var(--t))*14px))}
   .s .pc h2{font-size:clamp(1.6rem,5vw,2.6rem)}
   @media (min-width:800px){
-    .s .hero{--L:300svh}.s .journey{--L:380svh}.s .print{--L:300svh}
+    .s .journey{--L:380svh}.s .print{--L:300svh}
     .s .journey .stage{flex-direction:row;justify-content:center;gap:5rem}
     .s .caps{width:24rem;text-align:left;margin:0}
-  }
-  @media (min-width:1000px){
-    .s .hero{--sh:0svh}
-    .s .copy{left:16px;right:auto;top:50%;bottom:auto;width:20rem;padding:0;background:none;text-align:left;transform:translateY(calc(-50% + (1 - var(--t))*24px))}
-    .s .copy .lede{margin-left:0}.s .btns{justify-content:flex-start}
   }
 }
 </style>
@@ -182,7 +179,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <p class="label">For drop-off and collect counters</p>
 <p class="lede">JobTrack is an Android app for counters that take items in and hand them back. Built first for tailoring and alterations; the same take-in, track, hand-back flow fits dry cleaners and repair counters. Item fields are tailored to garments today. Runs on a SUNMI V2 or any Android 7+ phone or tablet.</p>
 <div class="btns">
-<a class="btn" href="https://github.com/Shadhab-Technology/shadhab-technology.github.io/releases/latest">Download for Android</a>
+<a class="btn" href="https://github.com/Shadhab-Technology/shadhab-technology.github.io/releases">Check release availability</a>
 <a class="btn ghost" href="#benefits">See features</a>
 </div>
 </div>
@@ -263,7 +260,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <li><b>Works without internet.</b> The core workflow needs no connection.</li>
 <li><b>Encrypted on the device.</b> Customer data is encrypted where it is stored.</li>
 <li><b>Backups you control.</b> Encrypted, exported by you, restored when you need them.</li>
-<li><b>Free to start.</b> Free download, no subscription needed to begin.</li>
+<li><b>Free to install.</b> A monthly access code keeps editing switched on.</li>
 <li><b>Runs on what you have.</b> A SUNMI counter device or any Android 7+ phone or tablet.</li>
 </ul>
 </section>
@@ -272,14 +269,49 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <div class="install">
 <div>
 <p class="label">Install</p>
-<h2 id="install">How to install</h2>
-<p class="lede">You need an Android 7+ device. Pick one route:</p>
+<h2 id="install">Free to install</h2>
+<p class="lede">Download JobTrack free from this site onto any Android 7+ phone, tablet or SUNMI counter device. Each month you enter an access code to keep editing.</p>
 <p class="note">Before relying on customer records, save an encrypted backup and check that you can restore it.</p>
 </div>
 <ol class="steps">
-<li><strong>Direct APK</strong>Open the <a href="https://github.com/Shadhab-Technology/shadhab-technology.github.io/releases/latest">latest release</a> on your device, download the APK, open it and allow installs from your browser or files app when Android asks.</li>
-<li><strong>Obtainium</strong>In the free Obtainium app, add the same releases page as a source and it will install JobTrack and tell you about new versions.</li>
+<li><strong>Download</strong>On the Android device, tap <a href="https://github.com/Shadhab-Technology/shadhab-technology.github.io/releases/latest/download/jobtrack-release.apk">Download JobTrack (APK)</a>. If asked, allow your browser to install apps.</li>
+<li><strong>Get your access code</strong>Open JobTrack, go to Settings, then Access code. Send the shop ID shown there to Shadhab Technology and you'll receive this month's code.</li>
+<li><strong>Enter it each month</strong>Paste or scan the code in Settings, Access code. If a month's code isn't entered, JobTrack stays read-only after a 7-day grace period, but you can always look up and hand back jobs.</li>
 </ol>
+</div>
+</section>
+
+<section aria-labelledby="privacy">
+<p class="label">Privacy · owner draft</p>
+<h2 id="privacy">Your data and JobTrack’s experimental status</h2>
+<p class="privacy-status"><strong>Draft, not for publication.</strong> This notice describes customer details a workshop may enter in JobTrack. The owner must replace every <code>[OWNER: ...]</code> item and approve it before customer data is used. It does not yet describe any future website analytics or online service.</p>
+<div class="privacy-copy">
+<h3>Who is responsible</h3>
+<p>[OWNER: business legal name and address] is the data controller for customer information recorded in JobTrack at the workshop. For privacy questions, contact [OWNER: email and/or phone].</p>
+
+<h3>What the app records</h3>
+<ul>
+<li>Your name and phone number.</li>
+<li>Job details, including items left, requested work, notes, dates, price and status.</li>
+<li>A receipt or ticket reference.</li>
+</ul>
+<p>JobTrack does not take payments or record payment-card details.</p>
+
+<h3>Why the workshop uses it</h3>
+<p>The workshop uses these details to take in, track, complete and return your order, and to contact you about it, for example when it is ready. The proposed lawful basis is performance of a contract; [OWNER: confirm this and describe any other use, such as marketing, before publication].</p>
+
+<h3>Where it is kept and who can access it</h3>
+<p>Information is stored on the workshop’s JobTrack device. If staff-phone sync is enabled, it may also be stored on a server hosted by [OWNER: hosting provider and location]. The workshop should restrict access to authorised staff. Encrypted backups are held by [OWNER: backup custodian and storage location]. List any service providers that process the information: [OWNER: processors, or confirm none].</p>
+
+<h3>How long it is kept</h3>
+<p>[OWNER: state the retention period and what happens to records for uncollected items.]</p>
+
+<h3>Your choices and rights</h3>
+<p>You can ask the workshop to provide, correct or delete your information, or raise an objection, using [OWNER: privacy contact]. You can also complain to the Information Commissioner’s Office at <a href="https://ico.org.uk/" rel="noopener">ico.org.uk</a>.</p>
+
+<h3>Experimental software and liability</h3>
+<p>JobTrack is experimental and is not approved for live customer records or as the only record of a job. A preview may be incomplete, unavailable or change without notice. Keep independent records and backups. No blanket “zero liability” statement is made: any limitation can apply only to the extent permitted by law. Nothing here excludes or limits liability that cannot legally be excluded or restricts statutory rights. Any further liability terms require owner review before publication.</p>
+<p>Last updated: [OWNER: date approved].</p>
 </div>
 </section>
 
@@ -288,15 +320,16 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <p class="label">Contact</p>
 <h2 id="contact">Get in touch</h2>
 <!-- OWNER: add contact email/phone here -->
-<p>Contact details coming soon.</p>
+<p>Contact details and a customer privacy notice are not published yet. Customer-data use is not ready to begin.</p>
 </section>
 </div>
 </main>
-<footer><div class="wrap"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg><span><b>Shadhab Technology</b><br>JobTrack is a Shadhab Technology product &middot; &copy; 2026 Shadhab Technology</span></div></footer>
+<footer><div class="wrap"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg><span><b>Shadhab Technology</b><br>JobTrack is a Shadhab Technology product &middot; &copy; 2026 Shadhab Technology<br><a href="#privacy">Shop customer notice (draft)</a> &middot; <a href="privacy.html">App privacy policy (draft)</a> &middot; <a href="terms.html">Terms (draft)</a></span></div></footer>
 <script>
-// Scrub: each .scene gets --p (0..1). No JS or reduced motion = no "s" class = static sections.
+// Scrub decorative journey/receipt scenes. The hero and its actions stay visible.
+// No JS or reduced motion = no "s" class = static sections.
 (function(){
-  var d=document.documentElement,S=[].slice.call(document.querySelectorAll('.scene')),q=0;
+  var d=document.documentElement,S=[].slice.call(document.querySelectorAll('.journey,.print')),q=0;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   d.className='s';
   function f(){
