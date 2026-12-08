@@ -86,12 +86,19 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 </div>
 
 <div id="vHome" class="hidden">
-<div class="stats"><div><b id="sActive">0</b><small>active</small></div><div><b id="sDone">0</b><small id="sDoneLbl">coded</small></div><div><b id="sDue">0</b><small>need a code</small></div></div>
+<div class="stats"><div><b id="sActive">0</b><small>active</small></div><div><b id="sSoon">0</b><small>run out within 7 days</small></div><div><b id="sDue">0</b><small>out of time</small></div></div>
+<p id="sDoneLine"><small id="sDoneLbl"></small></p>
 <div class="bar"><button id="goAdd">Add device</button><button id="goBulk" class="ghost">Month codes</button></div>
-<button id="refresh" class="ghost hidden">Refresh check-ins</button>
+<button id="refresh" class="ghost hidden">Refresh</button>
 <label for="search" class="hidden">Search</label>
 <input id="search" placeholder="Search name or shop ID" style="margin-top:.75rem" autocomplete="off">
 <div id="list"></div>
+<section id="shops" class="hidden">
+<h2>Shops on your sync server</h2>
+<div class="stats"><div><b id="oJobs">0</b><small>open jobs</small></div><div><b id="oReady">0</b><small>ready to collect</small></div><div><b id="oOverdue">0</b><small>overdue</small></div></div>
+<p><small id="oSummary"></small></p>
+<div id="oList"></div>
+</section>
 <p id="empty" class="hidden">No devices yet. Tap Add device, then scan the QR in the SUNMI's Settings → Access code.</p>
 <button id="goSettings" class="ghost">Backups and settings</button>
 <p id="homeMsg" class="msg"></p>
@@ -181,6 +188,13 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <input id="importFile" type="file" accept=".json,application/json">
 <button id="importList" class="ghost">Add devices from backup</button>
 <p id="setMsg" class="msg"></p>
+</section>
+<section>
+<h2>Sync server overview</h2>
+<p><small>Your JobTrack sync server's address. It shows counts for every shop on it (jobs, customers, devices, licence), never customer details, and only to requests signed by this phone's key.</small></p>
+<label for="srvUrl">Sync server address</label>
+<input id="srvUrl" placeholder="https://your-server.example" autocomplete="off" spellcheck="false" inputmode="url">
+<button id="saveSrv" class="ghost">Save address</button>
 </section>
 <section>
 <h2>Device check-ins</h2>
@@ -2679,6 +2693,29 @@ var JT = (function () {
     return { label: "Needs " + monthName(month) + " code", cls: "due" };
   }
 
+  // Time remaining: what the device last reported, else the end of the latest month we made a code for.
+  var DAY = 86400000, GRACE = 7 * DAY;
+  function accessEnd(d) {
+    if (d.online && d.online.state === "OFF") return Infinity;
+    if (d.online && d.online.until > 0) return d.online.until;
+    var m = lastCodeMonth(d); return m ? JT.monthEnd(m) : 0;
+  }
+  function remaining(d, now) {
+    now = now || Date.now();
+    if (d.paused) return { label: "Paused", cls: "", sort: 4e15 };
+    var end = accessEnd(d);
+    if (end === Infinity) return { label: "No code needed", cls: "", sort: 3e15 };
+    if (!end) return { label: "No code yet", cls: "due", sort: -2e15 };
+    var left = end - now;
+    if (left > 0) {
+      var days = Math.ceil(left / DAY);
+      var until = new Date(end - 1).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
+      return { label: (days === 1 ? "1 day left" : days + " days left") + " (to " + until + ")", cls: days <= 7 ? "warn" : "ok", sort: left };
+    }
+    if (left > -GRACE) { var g = Math.ceil((GRACE + left) / DAY); return { label: "Ran out: read-only in " + g + (g === 1 ? " day" : " days"), cls: "due", sort: left }; }
+    return { label: "Read-only since " + new Date(end + GRACE).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }), cls: "due", sort: left };
+  }
+
   // ---- startup
   async function load() {
     if (!window.crypto || !crypto.subtle || !window.indexedDB) { views("vLoading"); $("vLoading").textContent = "This browser can't run this page. Open it over https in Chrome or Safari."; return; }
@@ -2699,6 +2736,7 @@ var JT = (function () {
     if (pendingAdd) { var p = pendingAdd; pendingAdd = null; return addFromScan(p.shop, p.v); }
     renderHome();
     refreshOnline(true);
+    refreshServer(true);
   }
 
   function download(name, obj) {
@@ -2774,7 +2812,7 @@ var JT = (function () {
     document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea").forEach(function (i) { i.value = ""; });
     ["dTitle", "dShop", "dChips", "dHist"].forEach(function (id) { $(id).textContent = ""; });
     ["dResult", "dUResult"].forEach(function (id) { show(id, false); });
-    $("bList").innerHTML = ""; $("list").innerHTML = "";
+    $("bList").innerHTML = ""; $("list").innerHTML = ""; $("oList").innerHTML = ""; $("oSummary").textContent = ""; show("shops", false);
     if (vault) views("vLock");
   }
   $("lockBtn").onclick = lock;
@@ -2828,7 +2866,52 @@ var JT = (function () {
     var labels = { GRACE: ["In grace period", "warn"], LOCKED: ["Read-only on device", "due"], NO_CODE: ["No code entered", "due"] };
     var l = labels[d.online.state]; if (l) box.appendChild(el("span", "chip " + l[1], l[0]));
   }
-  $("refresh").onclick = function () { refreshOnline(false); };
+  // ---- sync server overview (counts only; request signed by this phone's key)
+  var SRV_KEY = "jobtrack-owner-server";
+  function srvUrl() { return localStorage.getItem(SRV_KEY) || ""; }
+  async function signed(prefix, action) {
+    var ts = String(Date.now());
+    var sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, S.priv, new TextEncoder().encode(prefix + action + ":" + ts)));
+    return "JobTrack " + ts + "." + b64url(sig);
+  }
+  async function refreshServer(quiet) {
+    var url = srvUrl(); show("shops", !!url && !!S); if (!url || !S) return;
+    try {
+      var res = await fetch(url + "/v1/owner/overview", { headers: { authorization: await signed("jobtrack-owner:1:", "overview") }, cache: "no-store" });
+      if (res.status === 401) throw new Error("Your sync server didn't accept this phone's key. Set JOBTRACK_OWNER_PUBLIC_KEY on it to your public key.");
+      if (!res.ok) throw new Error("Sync server error " + res.status + ".");
+      renderServer((await res.json()).businesses || []);
+    } catch (e) { if (S && !quiet) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach your sync server.", true); else if (S) $("oSummary").textContent = "Couldn't load the sync server overview."; }
+  }
+  function renderServer(list) {
+    var t = { open: 0, ready: 0, overdue: 0, today: 0, customers: 0, devices: 0 }, box = $("oList"); box.innerHTML = "";
+    list.forEach(function (b) {
+      var s = b.stats || {}, devs = b.devices || [];
+      t.open += (s.received || 0) + (s.inProgress || 0) + (s.ready || 0); t.ready += s.ready || 0; t.overdue += s.overdue || 0;
+      t.today += s.collectedToday || 0; t.customers += s.customers || 0; t.devices += devs.length;
+      var card = el("div", "dev");
+      card.appendChild(el("b", null, String(b.name || b.id)));
+      card.appendChild(el("span", null, ((s.received || 0) + (s.inProgress || 0) + (s.ready || 0)) + " open jobs · " + (s.ready || 0) + " ready · " + (s.overdue || 0) + " overdue · " + (s.collectedToday || 0) + " collected today · " + (s.customers || 0) + " customers"));
+      var chips = el("div");
+      if (b.licensedUntil) {
+        var left = b.licensedUntil - Date.now(), days = Math.ceil(left / DAY);
+        chips.appendChild(el("span", "chip " + (left <= 0 ? "due" : days <= 7 ? "warn" : "ok"), left <= 0 ? "Licence ended " + new Date(b.licensedUntil - 1).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : days + (days === 1 ? " day" : " days") + " of licence left"));
+      } else chips.appendChild(el("span", "chip", "No licence end set"));
+      devs.forEach(function (d) { chips.appendChild(el("span", "chip " + (d.lastSeenAt && Date.now() - d.lastSeenAt < 3 * DAY ? "ok" : "warn"), "Device " + d.code + (d.lastSeenAt ? " · seen " + ago(d.lastSeenAt) : " · never synced"))); });
+      if (s.openConflicts) chips.appendChild(el("span", "chip due", s.openConflicts + " sync conflict" + (s.openConflicts === 1 ? "" : "s")));
+      if (s.pendingPairings) chips.appendChild(el("span", "chip warn", s.pendingPairings + " device" + (s.pendingPairings === 1 ? "" : "s") + " waiting to pair"));
+      card.appendChild(chips); box.appendChild(card);
+    });
+    $("oJobs").textContent = t.open; $("oReady").textContent = t.ready; $("oOverdue").textContent = t.overdue;
+    $("oSummary").textContent = list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + t.devices + " synced device" + (t.devices === 1 ? "" : "s") + " · " + t.customers + " customers · " + t.today + " collected today";
+  }
+  $("saveSrv").onclick = function () {
+    var v = $("srvUrl").value.trim().replace(/\/+$/, "");
+    if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the server's https address, with nothing after the name.", true);
+    if (v) localStorage.setItem(SRV_KEY, v); else localStorage.removeItem(SRV_KEY);
+    msg("setMsg", v ? "Saved. Your shops overview shows on the home screen." : "Sync server overview turned off on this phone.");
+  };
+  $("refresh").onclick = function () { refreshOnline(false); refreshServer(false); };
   $("saveReg").onclick = function () {
     var v = $("regUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the Worker's https address, with nothing after the name.", true);
@@ -2842,20 +2925,22 @@ var JT = (function () {
     var month = ukMonth(0), q = $("search").value.trim().toLowerCase();
     var active = S.devices.filter(function (d) { return !d.paused; });
     $("sActive").textContent = active.length;
-    $("sDone").textContent = active.filter(function (d) { return lastCodeMonth(d) >= month; }).length;
-    $("sDoneLbl").textContent = "coded for " + monthName(month);
-    $("sDue").textContent = active.filter(function (d) { return lastCodeMonth(d) < month; }).length;
+    var now = Date.now(), rem = {};
+    S.devices.forEach(function (d) { rem[d.shop] = remaining(d, now); });
+    $("sSoon").textContent = active.filter(function (d) { var s = rem[d.shop].sort; return s > 0 && s <= 7 * DAY; }).length;
+    $("sDue").textContent = active.filter(function (d) { return rem[d.shop].sort <= 0; }).length;
+    $("sDoneLbl").textContent = active.filter(function (d) { return lastCodeMonth(d) >= month; }).length + " of " + active.length + " have a code made for " + monthName(month) + ".";
     var list = $("list"); list.innerHTML = "";
     var sorted = S.devices.slice().sort(function (a, b) {
-      var sa = deviceState(a, month).cls === "due" ? 0 : a.paused ? 2 : 1, sb = deviceState(b, month).cls === "due" ? 0 : b.paused ? 2 : 1;
-      return sa - sb || (a.name || a.shop).localeCompare(b.name || b.shop);
+      return rem[a.shop].sort - rem[b.shop].sort || (a.name || a.shop).localeCompare(b.name || b.shop);
     });
     sorted.filter(function (d) { return !q || (d.name + " " + d.shop + " " + d.contact).toLowerCase().indexOf(q) >= 0; }).forEach(function (d) {
       var b = el("button", "dev");
       b.appendChild(el("b", null, d.name || (d.found ? "New device (found online)" : "Unnamed device")));
       b.appendChild(el("span", "id", d.shop));
-      var st = deviceState(d, month), chips = el("div");
-      chips.appendChild(el("span", "chip " + st.cls, st.label));
+      var rm = rem[d.shop], chips = el("div");
+      chips.appendChild(el("span", "chip " + rm.cls, rm.label));
+      if (!d.paused && lastCodeMonth(d) < month) chips.appendChild(el("span", "chip", "No " + monthName(month) + " code made"));
       if (!d.paused) chips.appendChild(el("span", "chip " + (d.paid[month] ? "ok" : "warn"), d.paid[month] ? "Paid" : "Not marked paid"));
       onlineChips(d, chips);
       b.appendChild(chips);
@@ -2863,13 +2948,13 @@ var JT = (function () {
       list.appendChild(b);
     });
     show("empty", S.devices.length === 0);
-    show("refresh", !!regUrl());
+    show("refresh", !!regUrl() || !!srvUrl()); show("shops", !!srvUrl());
   }
   $("search").oninput = renderHome;
   document.querySelectorAll(".back").forEach(function (b) { b.onclick = function () { stopScan(); msg("homeMsg", ""); renderHome(); }; });
   $("goAdd").onclick = function () { ["aShop", "aName", "aContact"].forEach(function (i) { $(i).value = ""; }); msg("addMsg", ""); views("vAdd"); };
   $("goBulk").onclick = function () { $("bMonth").value = ukMonth(+new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" }).format(new Date()) >= 20 ? 1 : 0); $("bList").innerHTML = ""; msg("bulkMsg", ""); views("vBulk"); };
-  $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); msg("setMsg", ""); views("vSettings"); };
+  $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); views("vSettings"); };
 
   // ---- add
   async function addFromScan(shop, v) {
@@ -2957,7 +3042,7 @@ var JT = (function () {
   function renderDevice() {
     var d = dev(), month = $("dMonth").value || ukMonth(0);
     var chips = $("dChips"); chips.innerHTML = "";
-    var st = deviceState(d, ukMonth(0)); chips.appendChild(el("span", "chip " + st.cls, st.label)); onlineChips(d, chips);
+    var rm = remaining(d); chips.appendChild(el("span", "chip " + rm.cls, rm.label)); var st = deviceState(d, ukMonth(0)); chips.appendChild(el("span", "chip " + st.cls, st.label)); onlineChips(d, chips);
     $("dPaidMonth").textContent = monthName(month);
     $("dPaid").checked = !!d.paid[month];
     $("dPause").textContent = d.paused ? "Resume this device" : "Pause this device";
