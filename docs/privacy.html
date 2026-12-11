@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy · JobTrack by Shadhab Technology</title>
 <meta name="robots" content="noindex">
@@ -26,10 +28,9 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <body>
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
-<p class="draft"><strong>Draft, not for publication.</strong> The owner must replace each highlighted <code>[OWNER: ...]</code> item and approve this page before it goes live.</p>
 <h1>JobTrack privacy policy</h1>
-<p><strong>Last updated:</strong> 6 December 2026</p>
-<p>JobTrack is provided by Shadhab Yasin, trading as Shadhab Technology, a sole trader based in the United Kingdom. Contact: <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>.</p>
+<p><strong>Last updated:</strong> 11 December 2026</p>
+<p>JobTrack is provided by Shadhab Technology ("we"), run by one person in the United Kingdom. We are the controller for the personal data we receive, described below. The owner's full name and postal address are on our <a href="legal.html" rel="nofollow">business details</a> page. Contact: <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>.</p>
 <h2>The short version</h2>
 <ul>
 <li>JobTrack stores your shop's records <strong>on your own device</strong>, encrypted.</li>
@@ -38,20 +39,28 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 </ul>
 <h2>What the app stores, and where</h2>
 <p>The app stores what your shop enters: customer names and phone numbers, jobs, garments, alterations, prices, payments recorded, dates and notes. These records stay in an encrypted database on your device.</p>
-<p>If you choose to connect devices to a sync server, your records are sent over HTTPS to <strong>the server your shop sets up and controls</strong>. If Shadhab Technology hosts or administers the server, we may process your shop records on your behalf. Before enabling this, we must agree data-processing terms and document the hosting provider, location, access, retention and deletion arrangements. This draft does not approve hosted processing.</p>
+<p>If you choose to connect devices to a sync server, your records are sent over HTTPS to <strong>the server your shop sets up and controls</strong>. We don't host shop records. If you ever ask us to process your shop records for you, we do it only as your processor, under the data protection section of our <a href="terms.html">terms</a>, and only to provide JobTrack to you.</p>
 <p>Android cloud backup is turned off for JobTrack, so your records are not copied to Google's backup service. Use the app's encrypted export to keep your own backup.</p>
 <h2>Sharing receipts</h2>
 <p>Staff can save or share a PDF through an app they choose, including customer details already shown on the receipt. A customer QR can open a receipt copy whose details are embedded in the link and read by the browser. That copy omits customer names, phone numbers and notes, but contains shop details, job references, work descriptions, dates and recorded amounts. Keep the link private. The viewer does not upload those receipt details; GitHub hosts the page and processes the page request under its own policy. Email or messaging providers process anything staff choose to send.</p>
 <h2>Camera</h2>
 <p>The app uses the camera only to scan QR codes on tickets. Images are processed on the device and are not stored or sent anywhere.</p>
+<h2>Our role</h2>
+<ul>
+<li><strong>Shadhab Technology as controller.</strong> We decide how your information is used when you enquire about, buy or get support for JobTrack, and for device check-ins, access codes and billing. We use it to run your account, bill you, provide support, keep our business records and tell you about JobTrack, and for nothing else. Software subscriptions and device rentals are separate accounts, each with its own records.</li>
+<li><strong>Shadhab Technology as processor.</strong> Only if your shop asks us to handle its customer records for it. We then act only on your shop's instructions; your shop is responsible for those records, and its customers should contact the shop.</li>
+<li><strong>What we don't do.</strong> We don't run analytics on the app, the website or the customer receipt pages, and we don't use your customers' information for our own purposes. If that ever changes, we'll update this policy and tell you before it starts.</li>
+</ul>
 <h2>Information we do receive</h2>
 <ul>
-<li><strong>If you contact us</strong>: your name, email or phone number and your message, so we can reply. We keep it for up to 2 years after our last contact, then delete it.</li>
+<li><strong>If you contact us</strong> by email, or by phone or WhatsApp using the number we give shops that sign up: your name, email address or phone number and your message, so we can reply. We keep it for up to 2 years after our last contact, then delete it.</li>
+<li><strong>Device check-ins</strong>: about twice a day, each device tells our check-in service its shop ID (a code made from the device, not your shop's name), app version and access-code status, so we can see which devices run JobTrack and which need a monthly code. No customer, job or payment records are sent. The service runs on Cloudflare Workers, which also sees the device's internet address under Cloudflare's own policy and may process it in data centres outside the UK. We keep a device's entry until you stop using JobTrack and ask us to delete it.</li>
+<li><strong>Card payments by QR</strong> (optional, for shops): if you ask us to set this up, we use the business name and contact details you send us to set up your shop and email you a Stripe setup link. Your identity and bank details go to Stripe directly. For each QR payment, Stripe tells us whether it was paid, the amount and Stripe's payment reference, so the job can be marked paid. We don't receive your customers' card details. See <a href="https://stripe.com/gb/privacy" rel="noopener">Stripe's privacy policy</a>.</li>
 <li><strong>Subscription billing</strong>: the planned offer is 30 days free, then £12 per month. A valid signup code reduces only the first paid month to £10. When checkout is activated, Stripe will collect billing and payment details on its hosted pages. We will receive subscription, invoice and payment-status information and the Shop ID you provide, so we can manage access and support. JobTrack does not collect full card details. See <a href="https://stripe.com/gb/privacy" rel="noopener">Stripe’s privacy policy</a>. Live checkout is not active yet.</li>
 <li><strong>Distribution</strong>: APK downloads are hosted by GitHub. Its own privacy policy covers its processing of website and download requests. This pilot is not distributed through Google Play.</li>
 </ul>
 <h2>Support and service providers</h2>
-<p>We use support contact information to respond to requests and maintain the app, relying on legitimate interests in providing business support. Where necessary to perform a contract with you, we rely on contract. Support email is provided through Google Gmail, which also processes these messages. [OWNER: confirm processing countries and any international-transfer safeguards before publication; identify any additional support providers.] Please use fictional examples when reporting problems.</p>
+<p>We use support contact information to respond to requests and maintain the app, relying on legitimate interests in providing business support. Where necessary to perform a contract with you, we rely on contract. Support email is provided through Google Gmail, and WhatsApp messages (for signed-up shops) through WhatsApp (Meta). Each processes those messages under its own privacy policy and may store them on servers outside the UK, including in the United States. We use no other support providers. Please use fictional examples when reporting problems.</p>
 <h2>Your shop's responsibilities</h2>
 <p>For your customers' data, your shop is the data controller. You decide what to record, how long to keep it, and you answer your customers' requests to see or delete their data.</p>
 <h2>Your rights</h2>
@@ -61,6 +70,6 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <h2>Changes</h2>
 <p>We'll update this page and the date above if anything changes.</p>
 </main>
-<footer><div class="wrap">&copy; 2026 Shadhab Technology · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a></div></footer>
+<footer><div class="wrap">&copy; 2026 Shadhab Technology · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a> · <a href="legal.html" rel="nofollow" style="font-size:.6rem;opacity:.6;white-space:nowrap">Business details</a></div></footer>
 </body>
 </html>
