@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get set up · JobTrack by Shadhab Technology</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg:#000;--ink:#f2ede3;--muted:#b0a898;--accent:#9fd3b0;--on-accent:#0a1a10;--line:rgba(255,255,255,.12);--field:rgba(255,255,255,.05)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:40rem;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;min-height:64px;font-weight:700}
+header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}header span{color:var(--muted);font-weight:400}
+main{padding:2.5rem 0 4rem}
+h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0 0 1rem}
+h2{font-size:1.15rem;margin:2rem 0 .5rem}
+p,li{color:var(--muted)}strong{color:var(--ink)}a{color:var(--accent)}
+ol{padding-left:1.25rem}
+.fee{border:1px solid var(--line);border-left:3px solid var(--accent);padding:1rem 1.25rem;border-radius:8px;margin:1.5rem 0}
+.fee p{margin:.25rem 0}
+form{display:grid;gap:1rem;margin-top:1.5rem}
+label{display:grid;gap:.35rem;font-weight:600}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:.75rem;min-height:48px;width:100%}
+textarea{min-height:6rem}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:1rem 1rem 1.25rem;display:grid;gap:1rem;margin:0}
+legend{font-weight:700;color:var(--ink);padding:0 .4rem}
+.row{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+@media (max-width:30rem){.row{grid-template-columns:1fr}}
+.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.never{font-size:.9rem}
+[hidden]{display:none!important}
+.check{display:flex;gap:.75rem;align-items:flex-start;font-weight:400;color:var(--muted)}
+.check input{width:24px;min-height:24px;margin-top:.15rem;flex:none}
+button{font:700 1.05rem/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--accent);color:var(--on-accent);border:0;border-radius:999px;padding:1rem 1.5rem;min-height:52px;cursor:pointer}
+#status{min-height:1.5rem;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
+<main class="wrap">
+<h1>Get your shop set up</h1>
+<p>Fill this in once and we set up JobTrack for your shop, and card payments by QR code if you want them. It takes about 5 minutes.</p>
+<p class="never"><strong>We never ask for</strong> your date of birth, ID, National Insurance number, bank details or card details on this form. If you choose card payments, you give those to <strong>Stripe</strong> directly on Stripe's own pages.</p>
+
+<div class="fee" role="note" aria-label="Card payment fees">
+<p><strong>Card payments by QR (optional):</strong> money goes straight into your own Stripe account. Shadhab Technology never holds your customers' money.</p>
+<p><strong>JobTrack platform fee: 1% of each QR payment</strong> (40p on £40), plus <strong>Stripe's card fee</strong> (from 1.5% + 20p for standard UK cards). Stripe takes both from the payment. No monthly fee for card payments.</p>
+</div>
+
+<form id="join" novalidate>
+<fieldset><legend>1. Your shop</legend>
+<label>Shop name (as customers know it)<input id="business" required maxlength="120" autocomplete="organization"></label>
+<label>Type of shop<select id="kind" required>
+<option value="">Choose one</option><option>Tailoring and alterations</option><option>Dry cleaning or laundry</option><option>Shoe repair and key cutting</option><option>Phone or computer repair</option><option>Watch or jewellery repair</option><option>Bike repair</option><option>Other</option>
+</select></label>
+<label>What you do, in one line<small>Shown to Stripe, for example "Clothing alterations and repairs".</small><input id="description" required maxlength="200"></label>
+<label>Shop address, first line<input id="line1" required maxlength="100" autocomplete="address-line1"></label>
+<label>Address, second line (optional)<input id="line2" maxlength="100" autocomplete="address-line2"></label>
+<div class="row">
+<label>Town or city<input id="city" required maxlength="60" autocomplete="address-level2"></label>
+<label>Postcode<input id="postcode" required maxlength="10" autocomplete="postal-code" pattern="[A-Za-z]{1,2}[0-9][0-9A-Za-z]? ?[0-9][A-Za-z]{2}"></label>
+</div>
+<div class="row">
+<label>Shop phone<small>Printed on receipts.</small><input id="shopPhone" type="tel" required maxlength="30"></label>
+<label>Shop email for customers (optional)<input id="shopEmail" type="email" maxlength="120"></label>
+</div>
+<label>Website or social media page (optional)<input id="website" type="url" maxlength="200" placeholder="https://"></label>
+<label>Opening hours<textarea id="hours" required maxlength="400" placeholder="Mon–Fri 9am–5:30pm&#10;Sat 9am–4pm&#10;Sun closed"></textarea></label>
+<label>Message at the bottom of receipts (optional)<input id="footer" maxlength="200" placeholder="Thank you! Please bring this receipt when you collect."></label>
+</fieldset>
+
+<fieldset><legend>2. You, the owner</legend>
+<div class="row">
+<label>First name<input id="firstName" required maxlength="40" autocomplete="given-name"></label>
+<label>Last name<input id="lastName" required maxlength="40" autocomplete="family-name"></label>
+</div>
+<label>Email<small>Your JobTrack sign-in and your Stripe link go here.</small><input id="email" type="email" required maxlength="120" autocomplete="email"></label>
+<label>Mobile<input id="mobile" type="tel" required maxlength="30" autocomplete="tel"></label>
+</fieldset>
+
+<fieldset><legend>3. How your business is set up</legend>
+<label>Business structure<select id="structure" required>
+<option value="">Choose one</option><option value="sole_trader">Sole trader (just me, self-employed)</option><option value="limited">Limited company (Ltd)</option><option value="partnership">Partnership</option><option value="unsure">Not sure</option>
+</select></label>
+<label id="companyLabel" hidden>Registered company name<small>As on Companies House.</small><input id="companyName" maxlength="120"></label>
+<label>VAT registered?<select id="vat"><option>No</option><option>Yes</option><option>Not sure</option></select></label>
+</fieldset>
+
+<fieldset><legend>4. JobTrack set-up</legend>
+<label>Counter device<select id="device" required>
+<option value="">Choose one</option><option>I have a SUNMI receipt printer device</option><option>I need a SUNMI device</option><option>I'll use an Android phone or tablet for now</option>
+</select></label>
+<div class="row">
+<label>Staff phones to connect<small>Read-only job lookup.</small><input id="staffPhones" type="number" min="0" max="20" value="0" inputmode="numeric"></label>
+<label>Usual turnaround<input id="turnaround" maxlength="40" placeholder="3 days"></label>
+</div>
+<label>Staff names (optional)<input id="staffNames" maxlength="200"></label>
+<label>Your services and prices<small>One per line. We add these as quick buttons so you don't retype them.</small><textarea id="services" required maxlength="1500" placeholder="Shorten trousers - £12&#10;Take in waist - £15&#10;Replace zip - £18"></textarea></label>
+</fieldset>
+
+<fieldset><legend>5. Card payments by QR</legend>
+<label>Do you want customers to pay by card with a QR code?<select id="cardQr" required><option value="">Choose one</option><option value="yes">Yes</option><option value="no">Not now</option></select></label>
+<label>Do you already have a Stripe account?<select id="hasStripe"><option>No</option><option>Yes</option><option>Not sure</option></select></label>
+</fieldset>
+
+<label>Anything else?<textarea id="notes" maxlength="500"></textarea></label>
+<label class="check"><input id="agree" type="checkbox" required><span>The details above are correct. If I choose card payments, I understand money goes to my own Stripe account, JobTrack's platform fee is 1% of each QR payment, and Stripe's card fees are separate.</span></label>
+<button>Send my details</button>
+<button type="button" id="copy" class="ghost">Copy my details instead</button>
+<p id="status" role="status" aria-live="polite"></p>
+</form>
+<p><small>Sending opens your email app with your answers filled in, addressed to <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>. If your email app doesn't open, use "Copy my details" and paste them into an email or message to us. Nothing is stored on this page. See our <a href="privacy.html">privacy notice</a>.</small></p>
+</main>
+<footer><div class="wrap">&copy; 2026 Shadhab Technology · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a></div></footer>
+<script>
+(function () {
+  var form = document.getElementById('join'), status = document.getElementById('status');
+  var v = function (id) { return document.getElementById(id).value.trim(); };
+  var structure = document.getElementById('structure'), companyLabel = document.getElementById('companyLabel');
+  structure.addEventListener('change', function () {
+    var ltd = structure.value === 'limited';
+    companyLabel.hidden = !ltd; document.getElementById('companyName').required = ltd;
+  });
+  function details() {
+    // Readable lines for you, plus one JOBTRACK-SETUP line the admin app can read in one paste.
+    var data = {
+      v: 1, business: v('business'), kind: v('kind'), description: v('description'),
+      address: { line1: v('line1'), line2: v('line2'), city: v('city'), postcode: v('postcode').toUpperCase() },
+      shopPhone: v('shopPhone'), shopEmail: v('shopEmail'), website: v('website'), hours: v('hours'), footer: v('footer'),
+      owner: { firstName: v('firstName'), lastName: v('lastName'), email: v('email'), mobile: v('mobile') },
+      structure: v('structure'), companyName: v('companyName'), vat: v('vat'),
+      device: v('device'), staffPhones: Number(v('staffPhones') || 0), staffNames: v('staffNames'), turnaround: v('turnaround'), services: v('services'),
+      cardQr: v('cardQr') === 'yes', hasStripe: v('hasStripe'), notes: v('notes')
+    };
+    var text = [
+      'SHOP', 'Name: ' + data.business, 'Type: ' + data.kind, 'What we do: ' + data.description,
+      'Address: ' + [data.address.line1, data.address.line2, data.address.city, data.address.postcode].filter(Boolean).join(', '),
+      'Phone: ' + data.shopPhone, 'Customer email: ' + data.shopEmail, 'Website: ' + data.website, 'Hours: ' + data.hours, 'Receipt message: ' + data.footer, '',
+      'OWNER', data.owner.firstName + ' ' + data.owner.lastName, data.owner.email, data.owner.mobile, '',
+      'BUSINESS', 'Structure: ' + structure.options[structure.selectedIndex].text + (data.companyName ? ' (' + data.companyName + ')' : ''), 'VAT registered: ' + data.vat, '',
+      'JOBTRACK', 'Counter device: ' + data.device, 'Staff phones: ' + data.staffPhones + (data.staffNames ? ' (' + data.staffNames + ')' : ''), 'Turnaround: ' + data.turnaround, 'Services:', data.services, '',
+      'CARD PAYMENTS BY QR', 'Wanted: ' + (data.cardQr ? 'Yes' : 'Not now'), 'Has Stripe: ' + data.hasStripe, '',
+      'Notes: ' + data.notes, '',
+      'Agreed: details correct; card payments go to my own Stripe account; JobTrack platform fee 1% per QR payment; Stripe card fees separate.', '',
+      'JOBTRACK-SETUP ' + JSON.stringify(data)
+    ];
+    return text.join('\n');
+  }
+  function ready() {
+    if (form.checkValidity()) return true;
+    status.textContent = 'Please fill in the boxes marked as needed and tick the box at the end.';
+    form.reportValidity(); return false;
+  }
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (!ready()) return;
+    location.href = 'mailto:shadhabtechnology@gmail.com?subject=' + encodeURIComponent('JobTrack setup: ' + v('business')) + '&body=' + encodeURIComponent(details());
+    status.textContent = 'Your email app should open with your details. Press Send there to finish.';
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!ready()) return;
+    navigator.clipboard.writeText(details()).then(function () {
+      status.textContent = 'Copied. Paste it into an email or message to shadhabtechnology@gmail.com.';
+    }, function () { status.textContent = 'Could not copy. Please use Send my details.'; });
+  });
+})();
+</script>
+</body>
+</html>

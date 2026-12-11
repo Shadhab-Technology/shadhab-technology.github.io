@@ -28,6 +28,7 @@ input[type=checkbox]{width:auto;margin-right:.5rem;transform:scale(1.3)}
 button{width:100%;min-height:48px;margin-top:.75rem;font:600 1rem/1 inherit;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#2a0f07}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+ul.safe{list-style:none;padding:0;margin:.5rem 0}ul.safe li{display:flex;gap:.5rem;margin:.4rem 0}ul.safe li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
 button.small{width:auto;min-height:40px;padding:0 1rem;margin:.25rem .25rem 0 0}
 button:disabled{opacity:.5}
 textarea{width:100%;min-height:7rem;font:12px/1.4 ui-monospace,Menlo,monospace;padding:.6rem;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--ink);word-break:break-all}
@@ -190,6 +191,20 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <p id="setMsg" class="msg"></p>
 </section>
 <section>
+<h2>Key safe</h2>
+<p><small>Keep copies of your key files here: the subscription key (<code>subscription-private.key</code>), the licence key and recovery files. They're locked with your password and stay on this phone; nothing is sent anywhere. Phones can clear website data, so also download the safe's backup and keep it somewhere else.</small></p>
+<label for="safeFiles">Add key files</label>
+<input id="safeFiles" type="file" multiple>
+<button id="safeAdd" class="ghost">Lock these files in the safe</button>
+<ul id="safeList" class="safe"></ul>
+<p><small>To get a file back, type your password above, then tap it.</small></p>
+<button id="safeExport" class="ghost">Download key safe backup (needs your password above)</button>
+<label for="safeImportFile">Bring back a key safe backup</label>
+<input id="safeImportFile" type="file" accept=".json,application/json">
+<button id="safeImport" class="ghost">Restore files from backup (needs your password above)</button>
+<p id="safeMsg" class="msg"></p>
+</section>
+<section>
 <h2>Sync server overview</h2>
 <p><small>Your JobTrack sync server's address. It shows counts for every shop on it (jobs, customers, devices, licence), never customer details, and only to requests signed by this phone's key.</small></p>
 <label for="srvUrl">Sync server address</label>
@@ -211,7 +226,7 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 </section>
 <section>
 <h2>Remove everything</h2>
-<p><small>Deletes the key and device list from this phone. You'll need both backup files to set it up again.</small></p>
+<p><small>Deletes the key, device list and key safe from this phone. You'll need the backup files to set it up again.</small></p>
 <button id="wipe" class="danger">Remove key and devices from this phone</button>
 </section>
 <button class="ghost back">Back to devices</button>
@@ -2884,6 +2899,8 @@ var JT = (function () {
     } catch (e) { if (S && !quiet) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach your sync server.", true); else if (S) $("oSummary").textContent = "Couldn't load the sync server overview."; }
   }
   function renderServer(list) {
+    // Fee-free mode: a server you run for shops sends no job or customer counts (insights false).
+    var counts = list.every(function (b) { return !b.stats || b.stats.insights !== false; });
     var t = { open: 0, ready: 0, overdue: 0, today: 0, customers: 0, devices: 0 }, box = $("oList"); box.innerHTML = "";
     list.forEach(function (b) {
       var s = b.stats || {}, devs = b.devices || [];
@@ -2891,7 +2908,8 @@ var JT = (function () {
       t.today += s.collectedToday || 0; t.customers += s.customers || 0; t.devices += devs.length;
       var card = el("div", "dev");
       card.appendChild(el("b", null, String(b.name || b.id)));
-      card.appendChild(el("span", null, ((s.received || 0) + (s.inProgress || 0) + (s.ready || 0)) + " open jobs · " + (s.ready || 0) + " ready · " + (s.overdue || 0) + " overdue · " + (s.collectedToday || 0) + " collected today · " + (s.customers || 0) + " customers"));
+      if (s.insights === false) card.appendChild(el("span", null, "Job counts off (fee-free mode)"));
+      else card.appendChild(el("span", null, ((s.received || 0) + (s.inProgress || 0) + (s.ready || 0)) + " open jobs · " + (s.ready || 0) + " ready · " + (s.overdue || 0) + " overdue · " + (s.collectedToday || 0) + " collected today · " + (s.customers || 0) + " customers"));
       var chips = el("div");
       if (b.licensedUntil) {
         var left = b.licensedUntil - Date.now(), days = Math.ceil(left / DAY);
@@ -2902,8 +2920,8 @@ var JT = (function () {
       if (s.pendingPairings) chips.appendChild(el("span", "chip warn", s.pendingPairings + " device" + (s.pendingPairings === 1 ? "" : "s") + " waiting to pair"));
       card.appendChild(chips); box.appendChild(card);
     });
-    $("oJobs").textContent = t.open; $("oReady").textContent = t.ready; $("oOverdue").textContent = t.overdue;
-    $("oSummary").textContent = list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + t.devices + " synced device" + (t.devices === 1 ? "" : "s") + " · " + t.customers + " customers · " + t.today + " collected today";
+    $("oJobs").textContent = counts ? t.open : "Off"; $("oReady").textContent = counts ? t.ready : "Off"; $("oOverdue").textContent = counts ? t.overdue : "Off";
+    $("oSummary").textContent = list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + t.devices + " synced device" + (t.devices === 1 ? "" : "s") + (counts ? " · " + t.customers + " customers · " + t.today + " collected today" : " · job and customer counts off (fee-free mode)");
   }
   $("saveSrv").onclick = function () {
     var v = $("srvUrl").value.trim().replace(/\/+$/, "");
@@ -2954,7 +2972,7 @@ var JT = (function () {
   document.querySelectorAll(".back").forEach(function (b) { b.onclick = function () { stopScan(); msg("homeMsg", ""); renderHome(); }; });
   $("goAdd").onclick = function () { ["aShop", "aName", "aContact"].forEach(function (i) { $(i).value = ""; }); msg("addMsg", ""); views("vAdd"); };
   $("goBulk").onclick = function () { $("bMonth").value = ukMonth(+new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" }).format(new Date()) >= 20 ? 1 : 0); $("bList").innerHTML = ""; msg("bulkMsg", ""); views("vBulk"); };
-  $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); views("vSettings"); };
+  $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); msg("safeMsg", ""); views("vSettings"); renderSafe(); };
 
   // ---- add
   async function addFromScan(shop, v) {
@@ -3151,6 +3169,76 @@ var JT = (function () {
     var pkcs8; try { pkcs8 = await unseal(aes, vault.key); } catch (e) { throw new Error("That isn't your password."); }
     return { pass: pass, pkcs8: pkcs8 };
   }
+
+  // ---- key safe: other key files, sealed with the same password-derived key as the vault, on this phone only.
+  var SAFE_MAX = 64 * 1024, SAFE_COUNT = 20;
+  async function safeItems() { return vault.safe ? dec(await unseal(S.aes, vault.safe)) : []; }
+  async function safeSave(items) {
+    vault.safe = await seal(S.aes, enc(items));
+    await store("readwrite", function (s) { return s.put(vault, "vault"); });
+  }
+  async function renderSafe() {
+    var list = $("safeList"); list.textContent = "";
+    var items = await safeItems();
+    if (!items.length) list.appendChild(el("li", "", "No files in the safe yet."));
+    items.forEach(function (it, i) {
+      var li = el("li");
+      var get = el("button", "ghost", it.name + " (" + Math.ceil(it.size / 1024) + " KB, added " + new Date(it.at).toLocaleDateString("en-GB") + ")");
+      get.onclick = async function () {
+        try {
+          await checkPassword().then(function (c) { c.pkcs8.fill(0); });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([JT.unb64(it.data)], { type: "application/octet-stream" })); a.download = it.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          msg("safeMsg", it.name + " downloaded.");
+        } catch (e) { msg("safeMsg", e.message || "Couldn't open it.", true); }
+      };
+      var del = el("button", "danger", "Remove");
+      del.onclick = async function () {
+        if (!confirm("Remove " + it.name + " from the safe?")) return;
+        var all = await safeItems(); all.splice(i, 1); await safeSave(all); renderSafe(); msg("safeMsg", "Removed.");
+      };
+      li.appendChild(get); li.appendChild(del); list.appendChild(li);
+    });
+  }
+  $("safeAdd").onclick = async function () {
+    var files = Array.prototype.slice.call($("safeFiles").files);
+    if (!files.length) return msg("safeMsg", "Choose one or more files first.", true);
+    try {
+      var items = await safeItems();
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (f.size > SAFE_MAX) throw new Error(f.name + " is too big for a key file (over 64 KB).");
+        if (items.length >= SAFE_COUNT) throw new Error("The safe holds up to " + SAFE_COUNT + " files.");
+        var bytes = new Uint8Array(await f.arrayBuffer());
+        items = items.filter(function (x) { return x.name !== f.name; });
+        items.push({ name: f.name.slice(0, 120), size: f.size, at: Date.now(), data: JT.b64(bytes) });
+      }
+      await safeSave(items); $("safeFiles").value = ""; renderSafe();
+      msg("safeMsg", files.length + (files.length === 1 ? " file" : " files") + " locked in the safe. Now delete any loose copies you don't need.");
+    } catch (e) { msg("safeMsg", e.message || "Couldn't add them.", true); }
+  };
+  $("safeExport").onclick = async function () {
+    try {
+      var c = await checkPassword(); c.pkcs8.fill(0);
+      var salt = crypto.getRandomValues(new Uint8Array(16)), aes = await derive(c.pass, salt, ITER);
+      download("jobtrack-key-safe-backup.json", { format: "jobtrack-key-safe-backup", version: 1, kdf: "PBKDF2-SHA256", iterations: ITER, salt: JT.b64(salt), safe: await seal(aes, enc(await safeItems())) });
+      $("sPass").value = ""; msg("safeMsg", "Key safe backup downloaded. It opens with your password.");
+    } catch (e) { msg("safeMsg", e.message || "Couldn't make the backup.", true); }
+  };
+  $("safeImport").onclick = async function () {
+    var f = $("safeImportFile").files[0]; if (!f) return msg("safeMsg", "Choose a key safe backup first.", true);
+    try {
+      var b = JSON.parse(await f.text());
+      if (b.format !== "jobtrack-key-safe-backup" || b.version !== 1) throw new Error("That isn't a JobTrack key safe backup.");
+      var aes = await derive($("sPass").value, JT.unb64(b.salt), b.iterations), incoming;
+      try { incoming = dec(await unseal(aes, b.safe)); } catch (e) { throw new Error("That password doesn't open this backup."); }
+      var items = await safeItems();
+      incoming.forEach(function (x) { items = items.filter(function (y) { return y.name !== x.name; }); items.push(x); });
+      await safeSave(items.slice(-SAFE_COUNT)); $("safeImportFile").value = ""; $("sPass").value = ""; renderSafe();
+      msg("safeMsg", incoming.length + " files restored into the safe.");
+    } catch (e) { msg("safeMsg", e.message || "Couldn't restore it.", true); }
+  };
   $("exportList").onclick = async function () {
     try {
       msg("setMsg", "Preparing…");
