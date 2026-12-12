@@ -87,6 +87,7 @@ section{padding:5rem 0;border-top:1px solid var(--line)}
 .card{padding:1.5rem;border:1px solid var(--line);border-radius:16px;background:var(--raise)}
 .card h3{font-size:1.15rem;letter-spacing:-.01em;margin:.75rem 0 .5rem}
 .card p{color:var(--muted);margin:0}
+.way{display:flex;flex-direction:column;gap:.25rem;text-decoration:none;color:var(--ink)}.way strong{color:var(--ink)}.go{margin-top:1rem;font-weight:600;color:var(--accent)}
 .n{font:600 .8rem/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--accent);letter-spacing:.15em}
 .g3{margin-top:2.5rem}@media (min-width:800px){.g3{grid-template-columns:repeat(3,1fr)}}
 .big{font:700 clamp(2.2rem,8vw,3rem)/1 var(--sans);letter-spacing:-.03em;color:var(--accent);margin:0 0 .5rem}
@@ -181,11 +182,22 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <p class="label">For drop-off and collect counters</p>
 <p class="lede">JobTrack is an Android app for counters that take items in and hand them back. Built first for tailoring and alterations; the same take-in, track, hand-back flow fits dry cleaners and repair counters. Item fields are tailored to garments today. Runs on a SUNMI V2 or any Android 7+ phone or tablet.</p>
 <div class="btns">
-<a class="btn" href="mailto:shadhabtechnology@gmail.com?subject=JobTrack%20pilot">Join the free pilot</a>
-<a class="btn ghost" href="#benefits">See features</a>
+<a class="btn" href="rent.html">Rent a device</a>
+<a class="btn ghost" href="buy.html">Set it up yourself</a>
 </div>
 </div>
 </div>
+</div>
+
+<div class="wrap">
+<section aria-labelledby="ways">
+<p class="label">Two ways to get JobTrack</p>
+<h2 id="ways">Rent it, or run it yourself</h2>
+<div class="grid">
+<a class="card way" href="rent.html"><p class="n">01 · Rent a device</p><h3>We set it all up for you</h3><p>A SUNMI counter device with a receipt printer and JobTrack ready for your shop. Tap <strong>I'm interested</strong>, then email us for the price and terms.</p><span class="go">Rent a device &rarr;</span></a>
+<a class="card way" href="buy.html"><p class="n">02 · Set it up yourself</p><h3>Use your own Android phone or tablet</h3><p>Download JobTrack onto any Android 7+ device or SUNMI, then email us for an access code. 30 days free, then £12 a month.</p><span class="go">Set it up yourself &rarr;</span></a>
+</div>
+</section>
 </div>
 
 <div class="wrap">
@@ -274,7 +286,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <p class="lede">One simple plan for one shop and its main counter device. Try JobTrack in your own workflow before paying.</p>
 </div>
 <div>
-<p><strong>Have a discount code?</strong> Your first paid month is £10 with a valid signup code. After that, it is £12 a month.</p>
+<p><strong>Got a signup code from us?</strong> Your first paid month is £10. After that, it is £12 a month. You don't need a code to start.</p>
 <p>Monthly billing starts after your 30-day free trial. Cancel before the trial ends to avoid the first charge. Cancel later to stop the next renewal.</p>
 <p>Hardware, paper and any card-processing charges are separate.</p>
 <p><strong>How to get started:</strong> install JobTrack and open it. Email us the shop ID shown on its welcome screen, and we'll send you an access code for that device. Type the code in and JobTrack unlocks. Existing subscribers can update their card or cancel with <a href="https://billing.stripe.com/p/login/dRm14n2wq3Qx5Pz5uv6kg00" rel="noopener">Manage my subscription</a>, signing in with the email they subscribed with.</p>
@@ -338,11 +350,12 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
 <div class="glow" aria-hidden="true"></div>
 <p class="label">Contact</p>
 <h2 id="contact">Get in touch</h2>
+<p>Setup steps and answers to common questions are in <a href="help.html">Help and FAQs</a>.</p>
 <p>Questions about setup, subscriptions or the free trial? Email <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>.</p>
 </section>
 </div>
 </main>
-<footer><div class="wrap"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg><span><b>Shadhab Technology</b><br>JobTrack is a Shadhab Technology product &middot; &copy; 2026 Shadhab Technology<br><a href="#privacy">Shop customer notice template</a> &middot; <a href="privacy.html">App privacy policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="download.html">Download</a> &middot; <a href="legal.html" rel="nofollow" style="font-size:.6rem;opacity:.6;white-space:nowrap">Business details</a></span></div></footer>
+<footer><div class="wrap"><svg class="mk" aria-hidden="true"><use href="#mk"/></svg><span><b>Shadhab Technology</b><br>JobTrack is a Shadhab Technology product &middot; &copy; 2026 Shadhab Technology<br><a href="#privacy">Shop customer notice template</a> &middot; <a href="privacy.html">App privacy policy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="download.html">Download</a> &middot; <a href="help.html">Help</a> &middot; <a href="legal.html" rel="nofollow" style="font-size:.6rem;opacity:.6;white-space:nowrap">Business details</a></span></div></footer>
 <script>
 // Scrub decorative journey/receipt scenes. The hero and its actions stay visible.
 // No JS or reduced motion = no "s" class = static sections.
