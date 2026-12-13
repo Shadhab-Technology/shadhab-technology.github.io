@@ -29,15 +29,19 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
 <h1>JobTrack terms</h1>
-<p><strong>Last updated:</strong> 11 December 2026</p>
+<p><strong>Last updated:</strong> 13 December 2026 · JobTrack 1.2 terms · Version <code>jt-1.2-2026-12-13</code></p>
 <p>These terms are between you (the business using JobTrack) and Shadhab Technology ("we"), run by one person in the United Kingdom. The owner's full name and the postal address for legal notices are on our <a href="legal.html" rel="nofollow">business details</a> page.</p>
 <h2>1. Using JobTrack</h2>
 <p>JobTrack is a business app for recording jobs taken in and handed back. You must be a business or sole trader using it for your business. You're responsible for the devices you install it on and for who in your shop uses it.</p>
+<p><strong>Shop account.</strong> One account covers one shop and up to five registered devices, including the first. The account shares a subscription and licence across those devices; it does not sync their customer or job records. Each device has a Shop ID. The first device is a manager by default. A manager can add or remove devices and grant or remove manager permission on another device. Devices without manager permission cannot change the account. Keep join codes and access to manager devices private.</p>
+<p><strong>Licence and offline use.</strong> When connected, each device checks in at setup and roughly every 12 hours. The registry returns a cryptographically signed licence valid for no more than 7 days and never beyond the account's paid or approved end date. JobTrack can work offline using its latest licence. If that licence expires before the device can check in again, a further 7-day grace period applies; after that, the app becomes read-only, but you can still look up and hand back jobs. Removing a device ends its access when it next checks in. If it stays offline, its latest signed licence and grace period can let it continue for up to 14 days after removal. The removed device's place in the five-device account remains held for 14 days.</p>
 <h2>2. Plans and payment</h2>
 <ul>
-<li>The planned JobTrack subscription covers one shop and its main counter device: 30 days free, then £12 per month. Online checkout is not active yet.</li>
-<li>A valid signup discount code reduces the first paid month to £10. The price returns to £12 per month after that; the code does not reduce the length of the free trial.</li>
-<li>When checkout is available, monthly billing will renew automatically until cancelled. Cancel before the trial ends to avoid the first charge; later cancellations stop the next renewal. Hardware, paper and any payment-processing charges are separate.</li>
+<li>Online checkout is currently closed. When it opens, one subscription will cover one shop account with up to five devices. The current offer is a 30-day trial, then £12 per month. The trial is available once per account and Stripe will collect a billing email and payment method at checkout.</li>
+<li>A valid signup discount code may reduce the first paid month to £10; after that, the price is £12 per month. A discount code does not extend the trial.</li>
+<li>If you subscribe after checkout opens, the subscription renews monthly after any trial until cancelled. Cancel before the trial ends to avoid the first charge; later cancellation stops the next renewal. Stripe's checkout and account-management pages will show the payment and cancellation details before you subscribe. Hardware, paper and any payment-processing charges are separate.</li>
+<li>Stripe requires acceptance of these terms and displays our privacy policy for acknowledgement before checkout. This is not consent to marketing. We do not currently send promotional messages; any future marketing choice will be separate and optional.</li>
+<li>After a successful checkout, the device-bound activation code is shown on the secure return screen, not sent by email. Keep the return link private and activate the subscribed device.</li>
 <li>We may change prices with at least 30 days' notice before your next renewal.</li>
 </ul>
 <h2>2a. Card payments by QR (optional)</h2>
@@ -51,12 +55,12 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <h2>3. Your data</h2>
 <ul>
 <li>Your records belong to you. They are stored on your devices and, if you set one up, on a sync server <strong>you run and control</strong> (your own computer or your own cloud account). We don't host your shop records.</li>
-<li><strong>You are responsible for backups.</strong> Use the encrypted export regularly and keep a copy somewhere you control. We can't recover data from your device.</li>
+<li><strong>You are responsible for backups.</strong> Make a verified, password-encrypted backup to USB or a password-protected portable backup to a location you control. Keep the password separate; it is not stored by JobTrack and cannot be recovered if forgotten. We do not receive or keep a copy, and cannot recover data from your device.</li>
 <li>For your customers' personal data, you are the data controller and must follow UK GDPR, including giving customers a privacy notice.</li>
 </ul>
 <h2>4. Data protection</h2>
 <p><strong>Who is responsible for what.</strong> For personal data about your customers and staff that you enter into JobTrack ("Shop Data"), you are the controller. For information about you as our customer (your name, contact details, account, licence and billing records), we are the controller, and our <a href="privacy.html">privacy policy</a> explains how we use it.</p>
-<p><strong>We don't normally handle Shop Data.</strong> It stays on your devices and any server you run. We don't ask for, and you shouldn't send us, database files, backups, passwords or screenshots that show your customers' details. If one reaches us by mistake, we delete it and tell you.</p>
+<p><strong>We don't normally handle Shop Data.</strong> It stays on your devices and any server you run. The Cloudflare device account and licence registry receives device IDs and account-management information, not Shop Data. We don't ask for, and you shouldn't send us, database files, backups, passwords or screenshots that show your customers' details. If one reaches us by mistake, we delete it and tell you.</p>
 <p><strong>If we ever process Shop Data for you</strong> (for example, if you ask us to help on your own server, or a future hosted option you choose to use), we act as your processor, and these commitments apply:</p>
 <ul>
 <li>We process Shop Data only on your documented instructions (these terms and what you ask for in writing), and only to provide JobTrack to you. We won't use it for our own purposes, sell it or share it, except with sub-processors under the terms below or where the law requires (and then we'll tell you first unless the law forbids it).</li>
