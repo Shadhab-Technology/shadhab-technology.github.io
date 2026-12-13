@@ -138,6 +138,8 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <h2>Monthly code</h2>
 <label for="dMonth">Month</label><input id="dMonth" type="month">
 <button id="dMake">Make code</button>
+<button id="dApprove" class="ghost">Approve online to the end of this month</button>
+<button id="dEndApprove" class="ghost">End online approval now</button>
 <p id="codeMsg" class="msg"></p>
 <div id="dResult" class="hidden">
 <div class="qr"><img id="dQr" alt="Access code QR"></div>
@@ -2861,7 +2863,7 @@ var JT = (function () {
         var shop; try { shop = JT.normaliseShopId(o.shop); } catch (e) { return; }
         var d = S.devices.find(function (x) { return x.shop === shop; });
         if (!d) { d = newDevice(shop, "", ""); d.found = true; S.devices.push(d); found++; }
-        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [] };
+        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [], account: String(o.account || "").slice(0, 11), removed: o.removed === true };
         if (d.online.version) d.appVersion = d.online.version;
       });
       await save(); renderHome();
@@ -2880,9 +2882,12 @@ var JT = (function () {
     box.appendChild(el("span", "chip " + (stale ? "warn" : "ok"), "Seen " + ago(d.online.lastSeen)));
     var labels = { GRACE: ["In grace period", "warn"], LOCKED: ["Read-only on device", "due"], NO_CODE: ["No code entered", "due"] };
     var l = labels[d.online.state]; if (l) box.appendChild(el("span", "chip " + l[1], l[0]));
-    // Show the hardware-check result so an owner can recognise older devices and test environments.
+    // Devices that passed Google's hardware check sign their check-ins. Others (older SUNMIs, emulators, rooted
+    // phones) still show up, but only give them a code if you know the device.
     var why = { untrusted_root: "can't prove it's genuine (older device or emulator)", software_key: "no secure hardware (older device or emulator)", no_attestation: "no hardware check (older device)",
       bootloader_unlocked: "unlocked or rooted", boot_not_verified: "modified system", no_root_of_trust: "modified system", wrong_app: "modified app or app cloner", wrong_signer: "modified app", revoked: "certificate withdrawn by Google" };
+    if (d.online.removed) box.appendChild(el("span", "chip due", "Removed by its shop (" + d.online.account + ")"));
+    else if (d.online.account) box.appendChild(el("span", "chip ok", "On " + d.online.account + "'s account"));
     if (d.online.approved) box.appendChild(el("span", "chip ok", "Approved by you (7-day renewals)"));
     else if (d.online.hw === false) box.appendChild(el("span", "chip warn", "Not hardware-checked" + (why[d.online.refused] ? ": " + why[d.online.refused] : "") + ". Only approve it if you know this device"));
     var envNames = { emulator: "Emulator", root: "Rooted", hook: "Tampering tools", debugger: "Debugger", cloned: "App cloner", test_keys: "Test build", debuggable: "Debug build" };
@@ -3101,6 +3106,20 @@ var JT = (function () {
       } catch (e) { msg("homeMsg", "Removed here, but not from the check-in service. If it checks in again it comes back.", true); }
     }
   };
+
+  // Online approval: the device gets 7-day licences at each check-in until the date set here, and ending it stops
+  // the next one. For devices that can't pass the hardware check (older SUNMIs), this is the stoppable option.
+  async function setOnlineAccess(d, until) {
+    if (!regUrl()) { msg("codeMsg", "Add the check-in service address in Backups and settings first.", true); return; }
+    try {
+      var res = await fetch(regUrl() + "/devices/" + d.shop + "/access?until=" + until, { method: "PUT", headers: { authorization: await regAuth("access:" + d.shop + ":" + until) } });
+      if (res.status === 409) throw new Error("This device hasn't registered its key yet. Open JobTrack on it while it's online, then try again.");
+      if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
+      msg("codeMsg", until ? "Approved. The device picks up a 7-day licence at its next check-in and renews until " + new Date(until - 1).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) + "." : "Online approval ended. The device's current licence runs out within 7 days, plus the grace period.");
+    } catch (e) { msg("codeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
+  }
+  $("dApprove").onclick = function () { var month = $("dMonth").value || ukMonth(0); setOnlineAccess(dev(), JT.monthEnd(month)); };
+  $("dEndApprove").onclick = function () { if (confirm("End online approval for this device?")) setOnlineAccess(dev(), 0); };
 
   async function makeCode(d, month) {
     var code = await JT.sign(S.priv, d.shop, month, Date.now());
