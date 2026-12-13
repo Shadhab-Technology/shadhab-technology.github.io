@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- strict-origin, not no-referrer: the form service needs to see which site the ping came from (no-referrer would send Origin: null). Only the site name is sent, never the page path. -->
 <meta name="referrer" content="strict-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self' https://formsubmit.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rent a JobTrack counter device · JobTrack by Shadhab Technology</title>
 <meta name="description" content="Rent a SUNMI counter device with JobTrack already set up for your shop. Tap I'm interested, then email us for the price and terms.">
@@ -70,13 +70,13 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <p class="n">STEP 01</p>
 <h2>Tell us you're interested</h2>
 <p>One tap lets us know. It sends <strong>no name, email or phone number</strong>, just that someone wants to rent a device, and your type of shop if you pick one.</p>
-<form action="https://formsubmit.co/shadhabtechnology@gmail.com" method="POST">
-<input type="hidden" name="_subject" value="JobTrack: someone is interested in renting a device">
-<input type="hidden" name="_next" value="https://shadhab-technology.github.io/rent.html#sent">
-<input type="hidden" name="_captcha" value="false">
-<input type="hidden" name="_template" value="table">
+<form action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="c3c1ed10-c0a5-421d-9baf-b2308ee7cc66">
+<input type="hidden" name="subject" value="JobTrack: someone is interested in renting a device">
+<input type="hidden" name="from_name" value="JobTrack website">
+<input type="hidden" name="redirect" value="https://shadhab-technology.github.io/rent.html#sent">
 <input type="hidden" name="Interested in" value="Renting a JobTrack counter device">
-<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+<div class="hp" aria-hidden="true"><label>Leave this unticked<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
 <label>Type of shop (optional)
 <select name="Type of shop">
 <option value="Not given">Choose one, or skip</option>
@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 </select></label>
 <button type="submit">I'm interested</button>
 </form>
-<p class="small" style="margin-top:1rem">The tap is passed to us by FormSubmit, a free form-to-email service, which sees your internet address under its own policy. See our <a href="privacy.html">privacy policy</a>.</p>
+<p class="small" style="margin-top:1rem">The tap is passed to us by Web3Forms, a free form-to-email service, which sees your internet address under its own policy. See our <a href="privacy.html">privacy policy</a>.</p>
 </div>
 
 <div class="step">
