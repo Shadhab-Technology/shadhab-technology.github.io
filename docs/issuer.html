@@ -2861,7 +2861,7 @@ var JT = (function () {
         var shop; try { shop = JT.normaliseShopId(o.shop); } catch (e) { return; }
         var d = S.devices.find(function (x) { return x.shop === shop; });
         if (!d) { d = newDevice(shop, "", ""); d.found = true; S.devices.push(d); found++; }
-        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0 };
+        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [] };
         if (d.online.version) d.appVersion = d.online.version;
       });
       await save(); renderHome();
@@ -2880,6 +2880,13 @@ var JT = (function () {
     box.appendChild(el("span", "chip " + (stale ? "warn" : "ok"), "Seen " + ago(d.online.lastSeen)));
     var labels = { GRACE: ["In grace period", "warn"], LOCKED: ["Read-only on device", "due"], NO_CODE: ["No code entered", "due"] };
     var l = labels[d.online.state]; if (l) box.appendChild(el("span", "chip " + l[1], l[0]));
+    // Show the hardware-check result so an owner can recognise older devices and test environments.
+    var why = { untrusted_root: "can't prove it's genuine (older device or emulator)", software_key: "no secure hardware (older device or emulator)", no_attestation: "no hardware check (older device)",
+      bootloader_unlocked: "unlocked or rooted", boot_not_verified: "modified system", no_root_of_trust: "modified system", wrong_app: "modified app or app cloner", wrong_signer: "modified app", revoked: "certificate withdrawn by Google" };
+    if (d.online.approved) box.appendChild(el("span", "chip ok", "Approved by you (7-day renewals)"));
+    else if (d.online.hw === false) box.appendChild(el("span", "chip warn", "Not hardware-checked" + (why[d.online.refused] ? ": " + why[d.online.refused] : "") + ". Only approve it if you know this device"));
+    var envNames = { emulator: "Emulator", root: "Rooted", hook: "Tampering tools", debugger: "Debugger", cloned: "App cloner", test_keys: "Test build", debuggable: "Debug build" };
+    (d.online.env || []).forEach(function (f) { if (envNames[f]) box.appendChild(el("span", "chip due", envNames[f])); });
   }
   // ---- sync server overview (counts only; request signed by this phone's key)
   var SRV_KEY = "jobtrack-owner-server";
