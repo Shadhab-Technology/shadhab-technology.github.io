@@ -45,6 +45,7 @@ textarea{width:100%;min-height:7rem;font:12px/1.4 ui-monospace,Menlo,monospace;p
 .stats{display:flex;gap:.5rem;margin:.5rem 0}.stats div{flex:1;border:1px solid var(--line);border-radius:12px;padding:.5rem;text-align:center}.stats b{display:block;font-size:1.4rem}
 ul.hist{padding-left:1.2rem;font-size:.9rem}
 video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
+textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top:1rem}summary{font-weight:600;cursor:pointer;min-height:44px;padding:.6rem 0}
 .top{display:flex;align-items:center;justify-content:space-between}.top button{width:auto;min-height:40px;padding:0 1rem;margin:0}
 </style>
 </head>
@@ -55,8 +56,16 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <div id="vLoading"><p>Checking this phone…</p></div>
 
 <div id="vSetup" class="hidden">
-<p>This page lives only on this phone. It keeps your signing key and your device list here, locked with your password. Nothing is sent anywhere, and anyone else who opens this address sees an empty page.</p>
+<p>This page lives only on this phone. It keeps your signing key and your device list here, locked with your password. Your key and password are never sent anywhere, and anyone else who opens this address sees an empty page.</p>
 <p id="legacyNote" class="msg hidden">Your key is on this phone from the older page, but it isn't password-locked. Restore it once from your backup file below to lock it. Your older code history is brought across.</p>
+<p id="keyWarn" class="msg hidden">Already used JobTrack owner or the master app? Your key is saved where you set it up. Don't create a new one: move or restore it here.</p>
+<section id="pasteMove">
+<h2>Move your key from the old app</h2>
+<p><small>In the old master app, open Offline access-code tool, unlock it and tap Move to the JobTrack owner page. If this page is a home-screen app, copy the move code there and paste it here.</small></p>
+<label for="moveCode">Move code</label>
+<textarea id="moveCode" autocomplete="off" spellcheck="false"></textarea>
+<button id="moveIn" class="ghost">Use this move code</button>
+</section>
 <section>
 <h2>Restore your key</h2>
 <label for="restoreFile">Backup file (jobtrack-licence-key-backup.json), or licence-private.key</label>
@@ -94,11 +103,19 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <label for="search" class="hidden">Search</label>
 <input id="search" placeholder="Search name or shop ID" style="margin-top:.75rem" autocomplete="off">
 <div id="list"></div>
+<section id="moveOut" class="hidden">
+<h2>This is the old copy</h2>
+<p>JobTrack owner now does everything in one place. Move your key and device list there. They stay locked with your password, and nothing is deleted here.</p>
+<button id="moveOpen">Move to the JobTrack owner page</button>
+<button id="moveCopy" class="ghost">Copy the move code instead</button>
+<p id="moveMsg" class="msg"></p>
+</section>
 <section id="shops" class="hidden">
 <h2>Shops on your sync server</h2>
 <div class="stats"><div><b id="oJobs">0</b><small>open jobs</small></div><div><b id="oReady">0</b><small>ready to collect</small></div><div><b id="oOverdue">0</b><small>overdue</small></div></div>
 <p><small id="oSummary"></small></p>
 <div id="oList"></div>
+<p><small>Tap a shop to change its access, users, details or card payments.</small></p>
 </section>
 <p id="empty" class="hidden">No devices yet. Tap Add device, then scan the QR in the SUNMI's Settings → Access code.</p>
 <button id="goSettings" class="ghost">Backups and settings</button>
@@ -166,6 +183,34 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <button id="dPause" class="ghost"></button>
 <button id="dDelete" class="danger">Remove from my list</button>
 <p><small>Pausing just stops it being counted as due. Its current code keeps working until that month ends, then it goes read-only.</small></p>
+</section>
+<button class="ghost back">Back to devices</button>
+</div>
+
+<div id="vShop" class="hidden">
+<h2 id="shTitle"></h2>
+<p id="shMsg" class="msg" role="status"></p>
+<div id="shAccess"></div>
+<section id="shDetails">
+<h2>Business details</h2>
+<p><small>These print on receipts.</small></p>
+<label for="shName">Business name</label><input id="shName" maxlength="120" autocomplete="off">
+<label for="shAddress">Address</label><textarea id="shAddress" class="plain" maxlength="400"></textarea>
+<label for="shPhone">Telephone</label><input id="shPhone" type="tel" maxlength="40" autocomplete="off">
+<label for="shFooter">Receipt footer</label><textarea id="shFooter" class="plain" maxlength="400"></textarea>
+<button id="shSave">Save business details</button>
+<details><summary>Fill from a setup form email</summary>
+<p><small>Paste the whole email from the shop's setup form, check the details above, then save.</small></p>
+<textarea id="shPaste" class="plain" maxlength="20000"></textarea>
+<button id="shFill" class="ghost">Fill from pasted details</button>
+<p id="shExtra" style="white-space:pre-wrap"></p>
+</details>
+</section>
+<section id="shStripe">
+<h2>Card payments</h2>
+<p><small>Make a Stripe setup link and send it to the shop's owner. They sign in with their JobTrack owner email first.</small></p>
+<button id="shInvite" class="ghost">Make the setup link</button>
+<div id="shLinkBox" class="hidden"><textarea id="shLink" readonly></textarea><button id="shShare" class="ghost">Share the link</button></div>
 </section>
 <button class="ghost back">Back to devices</button>
 </div>
@@ -2666,10 +2711,10 @@ var JT = (function () {
   function monthName(ym) { var a = ym.split("-"); return new Date(Date.UTC(+a[0], +a[1] - 1, 15)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }); }
 
   // ---- session state (memory only; dropped on lock)
-  var vault = null, S = null, pendingAdd = null, current = null;
+  var vault = null, S = null, pendingAdd = null, current = null, pendingMove = null, moving = null;
 
   function views(name) {
-    ["vLoading", "vSetup", "vLock", "vHome", "vAdd", "vDevice", "vBulk", "vSettings"].forEach(function (v) { show(v, v === name); });
+    ["vLoading", "vSetup", "vLock", "vHome", "vAdd", "vDevice", "vShop", "vBulk", "vSettings"].forEach(function (v) { show(v, v === name); });
     show("lockBtn", !!S);
     window.scrollTo(0, 0);
   }
@@ -2741,15 +2786,51 @@ var JT = (function () {
     var h = location.hash.slice(1);
     if (h) {
       var q = new URLSearchParams(h);
+      if (q.get("move")) pendingMove = q.get("move");
       try { if (q.get("add")) pendingAdd = { shop: JT.normaliseShopId(q.get("add")), v: (q.get("v") || "").slice(0, 20) }; } catch (e) { /* ignore a bad link */ }
       history.replaceState(null, "", location.pathname + location.search);
     }
     vault = await store("readonly", function (s) { return s.get("vault"); });
+    if (pendingMove) { var code = pendingMove; pendingMove = null; if (takeMove(code)) return; }
     if (vault) return views("vLock");
+    show("keyWarn", true);
     var legacy = await store("readonly", function (s) { return s.get("main"); });
     show("legacyNote", !!legacy);
     views("vSetup");
   }
+
+  // ---- one app: carry the locked vault from the old copy (the master app's code tool) to the owner page.
+  // Only ciphertext moves, in a link's #fragment (never sent to a server) or as pasted text, and it is saved
+  // here only once its password has opened it.
+  var HOME = "https://shadhab-technology.github.io", MOVE_MAX = 1500000;
+  function moveCode() {
+    var v = { format: vault.format, version: vault.version, salt: vault.salt, iterations: vault.iterations, pub: vault.pub, key: vault.key, devices: vault.devices, safe: vault.safe };
+    return b64url(enc({ vault: v, reg: regUrl(), srv: srvUrl() || location.origin }));
+  }
+  function readMove(code) {
+    code = String(code || "").trim(); var at = code.indexOf("#move="); if (at >= 0) code = code.slice(at + 6);
+    if (!code || code.length > MOVE_MAX) throw new Error("bad");
+    var o = dec(JT.unb64(code.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"))), v = o.vault;
+    var sealed = function (s) { return s && typeof s.iv === "string" && typeof s.data === "string"; };
+    if (v.format !== "jobtrack-owner-vault" || v.version !== 1 || typeof v.salt !== "string" || typeof v.pub !== "string" || !(v.iterations >= 100000 && v.iterations <= 5000000) || !sealed(v.key) || !sealed(v.devices) || (v.safe && !sealed(v.safe))) throw new Error("bad");
+    var clean = { format: v.format, version: 1, salt: v.salt, iterations: v.iterations, pub: v.pub, key: v.key, devices: v.devices }; if (v.safe) clean.safe = v.safe;
+    return { vault: clean, reg: httpsOnly(o.reg), srv: httpsOnly(o.srv) };
+  }
+  function httpsOnly(u) { return typeof u === "string" && /^https:\/\/[^\s\/]+$/.test(u) ? u : ""; }
+  /** True when it has put the right screen up. Never replaces a key already on this phone. */
+  function takeMove(code) {
+    var m; try { m = readMove(code); } catch (e) { if (vault) return false; views("vSetup"); show("keyWarn", true); msg("setupMsg", "That move code is damaged or incomplete. Copy it again from the old app.", true); return true; }
+    if (vault) { views("vLock"); msg("lockMsg", vault.pub === m.vault.pub ? "Your key is already here. Enter your password." : "This phone already has a different key, so nothing was moved.", vault.pub !== m.vault.pub); return true; }
+    moving = m; vault = m.vault; views("vLock"); msg("lockMsg", "Your key has been brought across. Enter the password you used in the old app to finish.");
+    return true;
+  }
+  $("moveIn").onclick = function () { takeMove($("moveCode").value); };
+  $("moveOpen").onclick = function () { if (S) window.open(HOME + "/issuer.html#move=" + moveCode(), "_blank", "noopener"); };
+  $("moveCopy").onclick = async function () {
+    if (!S) return;
+    try { await navigator.clipboard.writeText(moveCode()); msg("moveMsg", "Copied. Open the JobTrack owner page and paste it under Move your key from the old app."); }
+    catch (e) { msg("moveMsg", "Couldn't copy. Use the Move button instead.", true); }
+  };
 
   function afterUnlock() {
     if (pendingAdd) { var p = pendingAdd; pendingAdd = null; return addFromScan(p.shop, p.v); }
@@ -2814,6 +2895,14 @@ var JT = (function () {
         return msg("lockMsg", "Wrong password.", true);
       }
       var priv = await JT.importPrivate(pkcs8, false);
+      if (moving) {
+        if (JT.b64(await JT.publicFromPrivate(pkcs8)) !== vault.pub) { pkcs8.fill(0); throw new Error("That move code doesn't match its own key, so nothing was saved."); }
+        await unseal(aes, vault.devices); // must open too, before anything is kept
+        await store("readwrite", function (s) { return s.put(vault, "vault"); });
+        if (moving.reg) localStorage.setItem(REG_KEY, moving.reg); if (moving.srv) localStorage.setItem(SRV_KEY, moving.srv);
+        moving = null; $("moveCode").value = "";
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+      }
       pkcs8.fill(0);
       S = { aes: aes, priv: priv, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [] };
       localStorage.removeItem("jobtrack-owner-fails"); localStorage.removeItem("jobtrack-owner-wait");
@@ -2827,7 +2916,8 @@ var JT = (function () {
 
   function lock() {
     stopScan();
-    S = null; current = null;
+    S = null; current = null; session = ""; shopId = ""; controls = []; prefill = null;
+    $("shAccess").innerHTML = ""; $("shTitle").textContent = ""; $("shExtra").textContent = ""; show("shLinkBox", false);
     document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea").forEach(function (i) { i.value = ""; });
     ["dTitle", "dShop", "dChips", "dHist"].forEach(function (id) { $(id).textContent = ""; });
     ["dResult", "dUResult"].forEach(function (id) { show(id, false); });
@@ -2846,7 +2936,8 @@ var JT = (function () {
 
   // ---- online check-ins (Cloudflare Worker; reads signed by this phone's key)
   var REG_KEY = "jobtrack-owner-registry";
-  function regUrl() { return localStorage.getItem(REG_KEY) || ""; }
+  var REG_LIVE = "https://jobtrack-registry.shadhab-technology.workers.dev";
+  function regUrl() { var v = localStorage.getItem(REG_KEY); return v === null && location.origin === HOME ? REG_LIVE : v || ""; }
   function b64url(u8) { return JT.b64(u8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   async function regAuth(action) {
     var ts = String(Date.now());
@@ -2920,7 +3011,8 @@ var JT = (function () {
       var s = b.stats || {}, devs = b.devices || [];
       t.open += (s.received || 0) + (s.inProgress || 0) + (s.ready || 0); t.ready += s.ready || 0; t.overdue += s.overdue || 0;
       t.today += s.collectedToday || 0; t.customers += s.customers || 0; t.devices += devs.length;
-      var card = el("div", "dev");
+      var card = el("button", "dev");
+      card.onclick = function () { openShop(b); };
       card.appendChild(el("b", null, String(b.name || b.id)));
       if (s.insights === false) card.appendChild(el("span", null, "Job counts off (fee-free mode)"));
       else card.appendChild(el("span", null, ((s.received || 0) + (s.inProgress || 0) + (s.ready || 0)) + " open jobs · " + (s.ready || 0) + " ready · " + (s.overdue || 0) + " overdue · " + (s.collectedToday || 0) + " collected today · " + (s.customers || 0) + " customers"));
@@ -2937,6 +3029,95 @@ var JT = (function () {
     $("oJobs").textContent = counts ? t.open : "Off"; $("oReady").textContent = counts ? t.ready : "Off"; $("oOverdue").textContent = counts ? t.overdue : "Off";
     $("oSummary").textContent = list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + t.devices + " synced device" + (t.devices === 1 ? "" : "s") + (counts ? " · " + t.customers + " customers · " + t.today + " collected today" : " · job and customer counts off (fee-free mode)");
   }
+
+  // ---- one shop on the sync server: access, users, details and card payments (was the separate master app)
+  var session = "", shopId = "", shopRev = 0, controls = [], prefill = null;
+  async function admin(path, method, body, again) {
+    if (!S) throw new Error("Locked.");
+    if (!session) {
+      var r = await fetch(srvUrl() + "/v1/master/owner-session", { method: "POST", headers: { authorization: await signed("jobtrack-owner:1:", "master-session") }, cache: "no-store" });
+      if (r.status === 404) throw new Error("Your sync server needs updating before this page can control shops.");
+      if (!r.ok) throw new Error(r.status === 401 ? "Your sync server didn't accept this phone's key." : "Sync server error " + r.status + ".");
+      var t = (await r.json()).token; if (!S) throw new Error("Locked."); session = t;
+    }
+    var headers = { authorization: "Bearer " + session }; if (body !== undefined) headers["content-type"] = "application/json";
+    var res = await fetch(srvUrl() + path, { method: method || "GET", headers: headers, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body) });
+    if (res.status === 401 && !again) { session = ""; return admin(path, method, body, true); }
+    var out = res.status === 204 ? {} : await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(out.message || "Sync server error " + res.status + ".");
+    return out;
+  }
+  var shopBusy = false;
+  async function shopRun(fn) {
+    if (shopBusy) return; shopBusy = true;
+    document.querySelectorAll("#vShop button:not(.back)").forEach(function (b) { b.disabled = true; });
+    try { await fn(); } catch (e) { if (S) msg("shMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't use the shop controls. Your sync server is offline or needs updating.", true); window.scrollTo(0, 0); }
+    finally { shopBusy = false; document.querySelectorAll("#vShop button").forEach(function (b) { b.disabled = false; }); }
+  }
+  var lastDay = function (ms) { return ms ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms - 1)) : ""; };
+  function openShop(b) {
+    shopId = b.id; prefill = null; views("vShop"); $("shTitle").textContent = b.name || b.id; msg("shMsg", "Loading…");
+    $("shAccess").innerHTML = ""; $("shExtra").textContent = ""; $("shPaste").value = ""; show("shLinkBox", false); show("shDetails", false); show("shStripe", false);
+    shopRun(async function () { await loadShop(b); msg("shMsg", ""); });
+  }
+  async function loadShop(b) {
+    var id = encodeURIComponent(b.id), got = [await admin("/v1/master/access")]; // first alone, so one sign-in serves them all
+    got = got.concat(await Promise.all([admin("/v1/master/businesses/" + id + "/users"), admin("/v1/master/businesses/" + id + "/profile")]));
+    if (!S || shopId !== b.id) return;
+    controls = got[0].controls; shopRev = got[2].revision;
+    var p = got[2].profile; $("shName").value = p.name || ""; $("shAddress").value = p.address || ""; $("shPhone").value = p.phone || ""; $("shFooter").value = p.footer || "";
+    show("shDetails", true); show("shStripe", true);
+    var box = $("shAccess"); box.innerHTML = "";
+    box.appendChild(accessCard("business", b.id, "Whole business", b));
+    (b.devices || []).forEach(function (d) { box.appendChild(accessCard("device", d.id, "Device " + d.code + (d.capability === "READ_ONLY" ? " (view only)" : ""), b, (d.shopId ? d.shopId + " · " : "") + (d.accessVersion ? "app " + d.accessVersion + " · " : "") + (d.lastSeenAt ? "seen " + ago(d.lastSeenAt) : "never synced"))); });
+    got[1].users.forEach(function (u) { box.appendChild(accessCard("user", u.id, u.email, b, u.role === "OWNER" ? "Owner" : "Staff")); });
+    // Phones on app 1.1.x with no shop account here: they still follow these settings. 1.2.0 phones use online approval instead.
+    controls.filter(function (c) { return c.scope === "shop" && !(b.devices || []).some(function (d) { return d.shopId === c.targetId; }); })
+      .forEach(function (c) { box.appendChild(accessCard("shop", c.targetId, (c.label || c.targetId) + " (older app)", b, c.targetId + " · JobTrack 1.1 only")); });
+  }
+  function accessCard(scope, id, title, b, note) {
+    var c = controls.find(function (x) { return x.scope === scope && x.targetId === id; }) || { suspended: false, expiresAt: null, plan: "SOFTWARE", revision: 0, label: "" };
+    var ended = c.expiresAt && c.expiresAt <= Date.now(), key = "ac-" + scope + "-" + id.replace(/[^A-Za-z0-9_-]/g, "");
+    var sec = el("section"); sec.dataset.scope = scope; sec.appendChild(el("h2", null, title)); if (note) sec.appendChild(el("p", null, note));
+    sec.appendChild(el("span", "chip " + (c.suspended || ended ? "due" : "ok"), c.suspended ? "Suspended" : !c.expiresAt ? "No end date" : (ended ? "Ended " : "Until ") + new Date(c.expiresAt - 1).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" })));
+    var more = el("details"); more.appendChild(el("summary", null, "Change access"));
+    var l = el("label", null, "Last day of access (blank for no end)"), date = el("input"); date.type = "date"; date.id = key; l.htmlFor = key; date.value = lastDay(c.expiresAt); more.appendChild(l); more.appendChild(date);
+    var plan = el("select"); [["SOFTWARE", "Software only"], ["RENTAL", "Device and software rental"], ["TRIAL", "Free trial"]].forEach(function (o) { plan.appendChild(new Option(o[1], o[0])); }); plan.value = c.plan;
+    if (scope !== "user") { var pl = el("label", null, "Type"); plan.id = key + "-p"; pl.htmlFor = plan.id; more.appendChild(pl); more.appendChild(plan); }
+    var put = function (suspended, end) {
+      return shopRun(async function () {
+        await admin("/v1/master/access/" + scope + "/" + encodeURIComponent(id), "PUT", { suspended: suspended, endDate: end || null, plan: plan.value, label: c.label || "", expectedRevision: c.revision });
+        await loadShop(b); msg("shMsg", "Saved. Connected devices follow it at their next check, usually within a minute."); window.scrollTo(0, 0);
+      });
+    };
+    var saveB = el("button", "ghost", "Save access"); saveB.onclick = function () { put(c.suspended, date.value); }; more.appendChild(saveB);
+    var sus = el("button", c.suspended ? "ghost" : "danger", c.suspended ? "Restore access" : "Suspend access");
+    sus.onclick = function () { if (c.suspended || confirm("Suspend " + title + "? JobTrack blocks it after the device receives this. Records are kept.")) put(!c.suspended, lastDay(c.expiresAt)); };
+    more.appendChild(sus); sec.appendChild(more); return sec;
+  }
+  $("shSave").onclick = function () { shopRun(async function () {
+    var r = await admin("/v1/master/businesses/" + encodeURIComponent(shopId) + "/profile", "PUT", { expectedRevision: shopRev, profile: { name: $("shName").value.trim(), address: $("shAddress").value.trim(), phone: $("shPhone").value.trim(), footer: $("shFooter").value.trim() } });
+    shopRev = r.revision; $("shTitle").textContent = r.profile.name; msg("shMsg", "Saved. Refresh business details on the shop's device before printing."); window.scrollTo(0, 0); refreshServer(true);
+  }); };
+  $("shFill").onclick = function () {
+    var line = $("shPaste").value.split(/\r?\n/).find(function (l) { return l.trim().indexOf("JOBTRACK-SETUP ") === 0; }), d;
+    try { d = JSON.parse(line.trim().slice(15)); if (d.v !== 1) throw 0; } catch (e) { msg("shMsg", "No complete JOBTRACK-SETUP line found. Paste the whole email.", true); window.scrollTo(0, 0); return; }
+    var a = d.address || {}, o = d.owner || {}, s = function (x, n) { return String(x || "").slice(0, n || 400); };
+    $("shName").value = s(d.business, 120); $("shAddress").value = s([a.line1, a.line2, a.city, a.postcode].filter(Boolean).join("\n")); $("shPhone").value = s(d.shopPhone, 40); $("shFooter").value = s(d.footer);
+    prefill = { structure: s(d.structure), businessName: s(d.business), description: s(d.description, 2000), website: s(d.website), shopPhone: s(d.shopPhone), shopEmail: s(d.shopEmail), line1: s(a.line1), line2: s(a.line2), city: s(a.city), postcode: s(a.postcode), firstName: s(o.firstName), lastName: s(o.lastName), email: s(o.email), mobile: s(o.mobile), companyName: s(d.companyName) };
+    $("shExtra").textContent = "Set up by hand:\nOwner sign-in email: " + s(o.email) + "\nCounter device: " + s(d.device) + "\nStaff phones: " + s(d.staffPhones || 0) + " " + s(d.staffNames) + "\nOpening hours: " + s(d.hours) + "\nTurnaround: " + s(d.turnaround) + "\nServices and prices:\n" + s(d.services, 4000) + "\nCard payments wanted: " + (d.cardQr ? "yes" : "no");
+    msg("shMsg", "Details filled in. Check them, then save."); window.scrollTo(0, 0);
+  };
+  $("shInvite").onclick = function () { shopRun(async function () {
+    var r = await admin("/v1/master/businesses/" + encodeURIComponent(shopId) + "/stripe-invite", "POST", prefill ? { prefill: prefill } : {});
+    $("shLink").value = r.url; show("shLinkBox", true); msg("shMsg", "Setup link ready at the bottom. Send it to the shop's owner.");
+  }); };
+  $("shShare").onclick = async function () {
+    var url = $("shLink").value;
+    try { if (navigator.share) await navigator.share({ title: "Set up card payments for JobTrack", text: "Set up card payments by QR for your shop. Sign in with your JobTrack owner email and password, then Stripe asks for your details:", url: url }); else { await navigator.clipboard.writeText(url); msg("shMsg", "Link copied."); } }
+    catch (e) { $("shLink").select(); }
+  };
+
   $("saveSrv").onclick = function () {
     var v = $("srvUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the server's https address, with nothing after the name.", true);
@@ -2947,7 +3128,7 @@ var JT = (function () {
   $("saveReg").onclick = function () {
     var v = $("regUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the Worker's https address, with nothing after the name.", true);
-    if (v) localStorage.setItem(REG_KEY, v); else localStorage.removeItem(REG_KEY);
+    localStorage.setItem(REG_KEY, v);
     msg("setMsg", v ? "Saved. Devices that check in will show on your list." : "Check-ins turned off on this phone.");
   };
 
@@ -2979,7 +3160,7 @@ var JT = (function () {
       b.onclick = function () { openDevice(d.shop); };
       list.appendChild(b);
     });
-    show("empty", S.devices.length === 0);
+    show("empty", S.devices.length === 0); show("moveOut", location.origin !== HOME);
     show("refresh", !!regUrl() || !!srvUrl()); show("shops", !!srvUrl());
   }
   $("search").oninput = renderHome;
