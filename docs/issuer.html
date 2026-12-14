@@ -111,6 +111,8 @@ video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
 <p><small>On the SUNMI: Settings → Access code shows a QR and the shop ID. Scan it, or type the ID.</small></p>
 <button id="scanAdd" class="ghost">Scan the device's QR</button>
 <video id="video" class="hidden" playsinline muted></video>
+<label for="scanPhoto">Scanner not working? Take a photo of the QR</label>
+<input id="scanPhoto" type="file" accept="image/*" capture="environment">
 <label for="aShop">Shop ID</label>
 <input id="aShop" class="id" placeholder="ABCDE-FGHJK" autocapitalize="characters" autocomplete="off" spellcheck="false">
 <label for="aName">Shop name</label>
@@ -3021,40 +3023,63 @@ var JT = (function () {
     text = String(text || "").trim();
     var m = /[#&]add=([A-Za-z0-9-]+)(?:&v=([^&\s]*))?/.exec(text);
     if (m) return { shop: JT.normaliseShopId(m[1]), v: decodeURIComponent(m[2] || "").slice(0, 20) };
+    if (/^https?:\/\//i.test(text)) throw new Error("This is the device's payment QR, not its shop ID. Type the shop ID shown on the device instead (like ABCDE-FGHJK).");
     return { shop: JT.normaliseShopId(text), v: "" };
+  }
+  // Some phones have a BarcodeDetector that fails or finds nothing, so jsQR always gets a turn too.
+  // Each view is [zoom, size]: zoom 2 is the middle half, where a QR held further away is bigger. Small sizes
+  // smooth out a grainy or blurry picture, large ones keep detail; no single size reads everything.
+  var VIEWS = [[1, 600], [2, 600], [1, 1000], [2, 400], [1, 400], [2, 1000], [3, 500]];
+  var scanCanvas = document.createElement("canvas");
+  async function readQr(source, width, height, zoom, size, detector) {
+    var w = Math.round(width / zoom), h = Math.round(height / zoom), scale = Math.min(1, size / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    scanCanvas.width = cw; scanCanvas.height = ch;
+    var ctx = scanCanvas.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, Math.round((width - w) / 2), Math.round((height - h) / 2), w, h, 0, 0, cw, ch);
+    if (detector) try { var r = await detector.detect(scanCanvas); if (r.length && r[0].rawValue) return r[0].rawValue; } catch (e) { /* jsQR below */ }
+    var res = jsQR(ctx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: "attemptBoth" });
+    return res ? res.data : null;
+  }
+  function newDetector() { try { return ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code"] }) : null; } catch (e) { return null; } }
+  function useScan(found) {
+    try { var p = parseScan(found); addFromScan(p.shop, p.v); } catch (e) { msg("addMsg", (/payment QR/.test(e.message) ? "" : "That QR isn't a JobTrack device. ") + e.message, true); }
   }
   $("scanAdd").onclick = async function () {
     if (stream) return stopScan();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return msg("addMsg", "This browser can't use the camera here. Type the shop ID instead.", true);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return msg("addMsg", "This browser can't use the camera here. Take a photo of the QR below, or type the shop ID.", true);
+    var video = $("video");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    } catch (e) { return msg("addMsg", "Camera not allowed. Type the shop ID instead.", true); }
-    var video = $("video"); video.srcObject = stream; show("video", true); await video.play();
-    var detector = ("BarcodeDetector" in window) ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
-    var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+      video.srcObject = stream; show("video", true); await video.play();
+    } catch (e) { stopScan(); return msg("addMsg", "The camera didn't start. Take a photo of the QR below, or type the shop ID.", true); }
+    var detector = newDetector(), started = Date.now(), turn = 0;
     msg("addMsg", "Point the camera at the QR on the SUNMI.");
     async function tick() {
       if (!stream) return;
       var found = null;
       try {
-        if (video.videoWidth) {
-          if (detector) { var r = await detector.detect(video); if (r.length) found = r[0].rawValue; }
-          else {
-            var w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth);
-            canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
-            var res = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-            if (res) found = res.data;
-          }
-        }
+        var view = VIEWS[turn++ % VIEWS.length];
+        if (video.videoWidth) found = await readQr(video, video.videoWidth, video.videoHeight, view[0], view[1], detector);
       } catch (e) { /* keep scanning */ }
-      if (found) {
-        stopScan();
-        try { var p = parseScan(found); addFromScan(p.shop, p.v); } catch (e) { msg("addMsg", "That QR isn't a JobTrack device. " + e.message, true); }
-        return;
-      }
-      scanTimer = setTimeout(tick, 200);
+      if (!stream) return;
+      if (found) { stopScan(); return useScan(found); }
+      if (Date.now() - started > 10000) msg("addMsg", "Still looking. Hold the phone about 20 cm away until the QR looks sharp, take a photo of it below, or type the shop ID.");
+      scanTimer = setTimeout(tick, 60);
     }
     tick();
+  };
+  $("scanPhoto").onchange = async function () {
+    var file = this.files[0]; this.value = ""; if (!file) return;
+    stopScan(); msg("addMsg", "Reading the photo…");
+    var url = URL.createObjectURL(file), img = new Image(), found = null;
+    try {
+      img.src = url; await img.decode();
+      var detector = newDetector(), all = VIEWS.concat([[1, 1600], [2, 1600]]);
+      for (var i = 0; i < all.length && !found; i++) found = await readQr(img, img.naturalWidth, img.naturalHeight, all[i][0], all[i][1], detector);
+    } catch (e) { /* said below */ } finally { URL.revokeObjectURL(url); }
+    if (found) useScan(found); else msg("addMsg", "No QR found in that photo. Try again closer and in focus, or type the shop ID.", true);
   };
 
   // ---- device
