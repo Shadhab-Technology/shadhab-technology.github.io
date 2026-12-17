@@ -103,6 +103,12 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 <label for="search" class="hidden">Search</label>
 <input id="search" placeholder="Search name or shop ID" style="margin-top:.75rem" autocomplete="off">
 <div id="list"></div>
+<section id="accts" class="hidden">
+<h2>Shops</h2>
+<p><small id="aSummary"></small></p>
+<div id="aList"></div>
+<p id="acctMsg" class="msg"></p>
+</section>
 <section id="moveOut" class="hidden">
 <h2>This is the old copy</h2>
 <p>JobTrack owner now does everything in one place. Move your key and device list there. They stay locked with your password, and nothing is deleted here.</p>
@@ -181,8 +187,8 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 </section>
 <section>
 <button id="dPause" class="ghost"></button>
-<button id="dDelete" class="danger">Remove from my list</button>
-<p><small>Pausing just stops it being counted as due. Its current code keeps working until that month ends, then it goes read-only.</small></p>
+<button id="dDelete" class="danger">Remove this device</button>
+<p><small>Pausing stops its card subscription charging (nothing is billed while paused) and stops it being counted as due. It keeps working to the end of what's already paid or the month of its last code, then goes read-only. Removing also pauses billing and turns it read-only at its next check-in; approving it online brings it back.</small></p>
 </section>
 <button class="ghost back">Back to devices</button>
 </div>
@@ -2959,9 +2965,58 @@ var JT = (function () {
         d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [], account: String(o.account || "").slice(0, 11), removed: o.removed === true };
         if (d.online.version) d.appVersion = d.online.version;
       });
-      await save(); renderHome();
+      await save(); renderHome(); refreshAccounts();
       msg("homeMsg", online.length + " device" + (online.length === 1 ? "" : "s") + " checked in" + (found ? ", " + found + " new added to your list." : "."));
     } catch (e) { if (S) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
+  }
+  // ---- shops: each account by business name, its devices and who manages them (owner) or not (staff)
+  var SHOP_TYPES = { tailor: "Tailor or alterations", dry_cleaner: "Dry cleaner", shoe_keys: "Shoe repair and keys", phone_repair: "Phone or computer repair", plumbing: "Plumbing or heating", other: "Other business" };
+  async function refreshAccounts() {
+    var url = regUrl(); if (!url || !S) return;
+    try {
+      var res = await fetch(url + "/accounts", { headers: { authorization: await regAuth("accounts") }, cache: "no-store" });
+      if (!res.ok) throw new Error();
+      renderAccounts((await res.json()).accounts || []);
+    } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
+  }
+  function renderAccounts(list) {
+    show("accts", true);
+    var box = $("aList"); box.innerHTML = "";
+    list.sort(function (a, b) { return (a.name || a.account).localeCompare(b.name || b.account); });
+    var devs = 0;
+    list.forEach(function (a) {
+      var account = String(a.account || "").slice(0, 11), card = el("div", "dev");
+      devs += (a.devices || []).length;
+      card.appendChild(el("b", null, String(a.name || "No business name yet").slice(0, 60)));
+      card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + " · " + account + " · " + (a.devices || []).length + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
+      (a.devices || []).forEach(function (d) {
+        var shop = String(d.shop || "").slice(0, 11), row = el("div"), owner = d.manager === true, holder = shop === account;
+        row.appendChild(el("span", "chip " + (owner ? "ok" : ""), owner ? "Owner" : "Staff"));
+        row.appendChild(document.createTextNode(" " + (d.name ? String(d.name).slice(0, 30) + " · " : "") + shop + (d.lastSeen ? " · seen " + ago(d.lastSeen) : " · not seen")));
+        if (!holder) {
+          var role = el("button", "ghost small", owner ? "Make staff" : "Make owner");
+          role.onclick = function () { acctChange("PUT", account, shop, owner ? "staff" : "owner"); };
+          var rm = el("button", "ghost small", "Remove");
+          rm.onclick = function () { if (confirm("Remove " + shop + " from " + (a.name || account) + "? It goes read-only at its next check-in.")) acctChange("DELETE", account, shop); };
+          row.appendChild(document.createTextNode(" ")); row.appendChild(role); row.appendChild(document.createTextNode(" ")); row.appendChild(rm);
+        } else row.appendChild(el("small", null, " (holds the account)"));
+        card.appendChild(row);
+      });
+      box.appendChild(card);
+    });
+    $("aSummary").textContent = list.length ? list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + devs + " device" + (devs === 1 ? "" : "s") : "No shops have finished setup yet.";
+  }
+  async function acctChange(method, account, shop, role) {
+    try {
+      // Removing uses the same cut-off as removing a device from your list: no more licences, read-only at its next check-in.
+      var res = role ? await fetch(regUrl() + "/accounts/" + account + "/devices/" + shop + "?role=" + role, { method: "PUT", headers: { authorization: await regAuth("role:" + account + ":" + shop + ":" + role) } })
+        : await fetch(regUrl() + "/devices/" + shop, { method: "DELETE", headers: { authorization: await regAuth("delete:" + shop) } });
+      var body = await res.json().catch(function () { return {}; });
+      if (body.error === "account_holder") throw new Error("That device holds the shop's account, so it stays the owner.");
+      if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
+      msg("acctMsg", role ? "Changed to " + role + "." : "Removed. It goes read-only at its next check-in.");
+      refreshAccounts();
+    } catch (e) { msg("acctMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
   function ago(ms) {
     var m = Math.round((Date.now() - ms) / 60000);
@@ -2979,7 +3034,7 @@ var JT = (function () {
     // phones) still show up, but only give them a code if you know the device.
     var why = { untrusted_root: "can't prove it's genuine (older device or emulator)", software_key: "no secure hardware (older device or emulator)", no_attestation: "no hardware check (older device)",
       bootloader_unlocked: "unlocked or rooted", boot_not_verified: "modified system", no_root_of_trust: "modified system", wrong_app: "modified app or app cloner", wrong_signer: "modified app", revoked: "certificate withdrawn by Google" };
-    if (d.online.removed) box.appendChild(el("span", "chip due", "Removed by its shop (" + d.online.account + ")"));
+    if (d.online.removed) box.appendChild(el("span", "chip due", d.online.account && d.online.account !== d.shop ? "Removed from " + d.online.account + "'s account" : "Removed"));
     else if (d.online.account) box.appendChild(el("span", "chip ok", "On " + d.online.account + "'s account"));
     if (d.online.approved) box.appendChild(el("span", "chip ok", "Approved by you (7-day renewals)"));
     else if (d.online.hw === false) box.appendChild(el("span", "chip warn", "Not hardware-checked" + (why[d.online.refused] ? ": " + why[d.online.refused] : "") + ". Only approve it if you know this device"));
@@ -3161,7 +3216,7 @@ var JT = (function () {
       list.appendChild(b);
     });
     show("empty", S.devices.length === 0); show("moveOut", location.origin !== HOME);
-    show("refresh", !!regUrl() || !!srvUrl()); show("shops", !!srvUrl());
+    show("refresh", !!regUrl() || !!srvUrl()); show("shops", !!srvUrl()); if (!regUrl()) show("accts", false);
   }
   $("search").oninput = renderHome;
   document.querySelectorAll(".back").forEach(function (b) { b.onclick = function () { stopScan(); msg("homeMsg", ""); renderHome(); }; });
@@ -3300,17 +3355,38 @@ var JT = (function () {
     if ($("dPaid").checked) d.paid[month] = Date.now(); else delete d.paid[month];
     await save(); renderDevice();
   };
-  $("dPause").onclick = async function () { var d = dev(); d.paused = !d.paused; await save(); renderDevice(); };
+  // Pause/resume the card subscription this device pays with. Resolves to a message; throws if billing wasn't changed.
+  async function setBilling(d, paused) {
+    if (!regUrl()) return "Paused here only: no check-in service address, so card billing wasn't changed.";
+    var p = paused ? 1 : 0, res;
+    try { res = await fetch(regUrl() + "/devices/" + d.shop + "/billing?paused=" + p, { method: "PUT", headers: { authorization: await regAuth("billing:" + d.shop + ":" + p) } }); }
+    catch (e) { throw new Error("Couldn't reach the check-in service, so card billing wasn't changed."); }
+    if (res.ok) return paused ? "Card billing paused. Nothing more is charged; the device works to the end of the period already paid, then goes read-only." : "Card billing resumed from the next bill.";
+    var b = {}; try { b = await res.json(); } catch (e) {}
+    if (res.status === 404 && b.error === "no_subscription") return "This device has no card subscription, so only your list changed." + (paused ? " If you approved it online, end that approval too." : "");
+    if (b.error === "billing_unavailable") return "Card billing isn't set up on the check-in service, so only your list changed.";
+    if (b.error === "paid_by_other") throw Object.assign(new Error("This device is on " + b.account + "'s subscription. Pause billing from that device, or remove this one."), { code: b.error });
+    if (b.error === "stripe_refused") throw new Error("Stripe refused the change (" + b.status + "). Check the Stripe key can write subscriptions.");
+    throw new Error("Check-in service error " + res.status + ", so card billing wasn't changed.");
+  }
+  $("dPause").onclick = async function () {
+    var d = dev();
+    if (!d.paused && !confirm("Pause " + (d.name || d.shop) + "? Its card subscription stops charging.")) return;
+    try { var m = await setBilling(d, !d.paused); } catch (e) { msg("devMsg", e.message, true); return; }
+    d.paused = !d.paused; await save(); renderDevice(); msg("devMsg", m);
+  };
   $("dDelete").onclick = async function () {
     var d = dev();
-    if (!confirm("Remove " + (d.name || d.shop) + " from your list? Codes already given keep working until their month ends.")) return;
-    S.devices = S.devices.filter(function (x) { return x.shop !== d.shop; }); await save(); renderHome(); msg("homeMsg", "Removed.");
+    if (!confirm("Remove " + (d.name || d.shop) + "? Its card subscription is paused and it goes read-only at its next check-in. Monthly codes you already gave keep working until their month ends.")) return;
+    var note = "";
+    if (!d.paused) { try { await setBilling(d, true); d.paused = true; await save(); } catch (e) { if (e.code !== "paid_by_other") note = " " + e.message; } }
     if (regUrl()) {
       try {
         var res = await fetch(regUrl() + "/devices/" + d.shop, { method: "DELETE", headers: { authorization: await regAuth("delete:" + d.shop) } });
         if (!res.ok) throw new Error();
-      } catch (e) { msg("homeMsg", "Removed here, but not from the check-in service. If it checks in again it comes back.", true); }
+      } catch (e) { msg("devMsg", "Not removed: couldn't reach the check-in service, so it could still renew online. Try again when online." + note, true); return; }
     }
+    S.devices = S.devices.filter(function (x) { return x.shop !== d.shop; }); await save(); renderHome(); msg("homeMsg", "Removed." + note, !!note);
   };
 
   // Online approval: the device gets 7-day licences at each check-in until the date set here, and ending it stops
