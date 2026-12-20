@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-44n2nnGI1retcJDvNV2l5eH1rR+ilZyKnPHwO9AUlf4=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-LWFg1CqpnDFuVls/XyxXZNbOy8sqmb3ffr2I33PO1S8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-ooUtMgWkKp4/4N1cEjPdwxxiqVdfEF9/hY3MJdVMavc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -14,45 +14,88 @@
 <meta name="apple-mobile-web-app-title" content="JobTrack Owner">
 <title>JobTrack owner</title>
 <style>
-:root{--bg:#000;--ink:#f2ede3;--muted:#b0a898;--accent:#f0a48c;--line:rgba(255,255,255,.14);--raise:rgba(255,255,255,.05);--bad:#ff8a80;--ok:#9ed99b;--warn:#f5d37a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:32rem;margin:0 auto;padding:max(1rem,env(safe-area-inset-top)) 16px 4rem}
-h1{font-size:1.6rem;margin:.5rem 0 1rem;letter-spacing:-.02em}
-h2{font-size:1.1rem;margin:0 0 .5rem}
-section{border:1px solid var(--line);background:var(--raise);border-radius:14px;padding:1rem;margin:1rem 0}
-p,li{color:var(--muted)}small{color:var(--muted)}
-label{display:block;font-weight:600;margin:.75rem 0 .25rem}
-input,select{width:100%;font:inherit;padding:.8rem;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--ink)}
-input[type=file]{padding:.5rem}
-input[type=checkbox]{width:auto;margin-right:.5rem;transform:scale(1.3)}
-button{width:100%;min-height:48px;margin-top:.75rem;font:600 1rem/1 inherit;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#2a0f07}
-button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+:root{--bg:#07080c;--surf:#11141b;--surf2:#181c25;--ink:#f4f1ea;--muted:#9aa0ad;--accent:#ff7a45;--accent2:#ff4f7b;--line:rgba(255,255,255,.08);--raise:#11141b;--bad:#ff5d6c;--ok:#3ddc97;--warn:#ffc145;--info:#6ea8ff;--grad:linear-gradient(135deg,#ff8a3d,#ff4f7b)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:1rem/1.55 "Inter",ui-sans-serif,system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 500px at 110% -10%,rgba(255,79,123,.16),transparent 60%),radial-gradient(800px 500px at -20% 10%,rgba(255,138,61,.12),transparent 60%),var(--bg) fixed}
+main{max-width:34rem;margin:0 auto;padding:0 16px calc(6.5rem + env(safe-area-inset-bottom))}
+h1{font-size:1.15rem;margin:0;letter-spacing:-.01em;font-weight:700}
+h2{font-size:1.05rem;margin:0 0 .5rem;letter-spacing:-.01em;font-weight:650}
+section{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),var(--surf);border-radius:20px;padding:1.1rem;margin:1rem 0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px rgba(0,0,0,.35)}
+p,li{color:var(--muted)}small{color:var(--muted);font-size:.85rem}code{font:.85em ui-monospace,Menlo,monospace;background:rgba(255,255,255,.07);padding:.1em .35em;border-radius:6px;color:var(--ink)}
+label{display:block;font-weight:600;font-size:.9rem;margin:.9rem 0 .35rem;color:#d9dbe1}
+input,select{width:100%;font:inherit;padding:.8rem .9rem;border-radius:12px;border:1px solid var(--line);background:#0b0d13;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(255,122,69,.7);box-shadow:0 0 0 4px rgba(255,122,69,.15)}
+input[type=file]{padding:.55rem}
+input[type=checkbox]{width:auto;margin-right:.5rem;transform:scale(1.3);accent-color:var(--accent)}
+button{width:100%;min-height:50px;margin-top:.75rem;font:650 1rem/1 inherit;border-radius:14px;border:0;background:var(--grad);color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(255,79,123,.25);transition:transform .08s,filter .15s}
+button:active{transform:scale(.98)}
+button.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+button.danger{background:rgba(255,93,108,.08);color:var(--bad);border:1px solid rgba(255,93,108,.45);box-shadow:none}
 ul.safe{list-style:none;padding:0;margin:.5rem 0}ul.safe li{display:flex;gap:.5rem;margin:.4rem 0}ul.safe li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
-button.small{width:auto;min-height:40px;padding:0 1rem;margin:.25rem .25rem 0 0}
-button:disabled{opacity:.5}
-textarea{width:100%;min-height:7rem;font:12px/1.4 ui-monospace,Menlo,monospace;padding:.6rem;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--ink);word-break:break-all}
-.msg{margin-top:.75rem;color:var(--accent)}.msg.bad{color:var(--bad)}
-.qr{background:#fff;padding:12px;border-radius:12px;margin-top:.75rem;text-align:center}.qr img{width:100%;max-width:300px;image-rendering:pixelated}
+button.small{width:auto;min-height:40px;padding:0 1rem;margin:.25rem .25rem 0 0;font-size:.9rem;border-radius:11px}
+button:disabled{opacity:.45}
+textarea{width:100%;min-height:7rem;font:12px/1.4 ui-monospace,Menlo,monospace;padding:.7rem;border-radius:12px;border:1px solid var(--line);background:#0b0d13;color:var(--ink);word-break:break-all;outline:none}
+.msg{margin-top:.75rem;color:var(--accent);font-size:.92rem}.msg.bad{color:var(--bad)}
+.qr{background:#fff;padding:14px;border-radius:16px;margin-top:.75rem;text-align:center}.qr img{width:100%;max-width:300px;image-rendering:pixelated}
 .hidden{display:none!important}
 .row{display:flex;gap:.5rem;align-items:center;justify-content:space-between}
 .bar{display:flex;gap:.5rem}.bar button{flex:1}
-.dev{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--raise);border-radius:14px;padding:.85rem 1rem;margin:.6rem 0;color:var(--ink);font:inherit;min-height:0;cursor:pointer}
-.dev b{display:block;font-size:1.05rem}
-.id{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
-.chip{display:inline-block;font-size:.8rem;font-weight:600;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--line);margin:.35rem .3rem 0 0}
-.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.due{color:var(--bad);border-color:var(--bad)}.chip.warn{color:var(--warn);border-color:var(--warn)}
-.stats{display:flex;gap:.5rem;margin:.5rem 0}.stats div{flex:1;border:1px solid var(--line);border-radius:12px;padding:.5rem;text-align:center}.stats b{display:block;font-size:1.4rem}
+.dev{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surf);border-radius:18px;padding:.9rem 2.2rem .9rem 4.1rem;margin:.6rem 0;color:var(--ink);font:inherit;min-height:0;cursor:pointer;box-shadow:none}
+button.dev::after{content:"";position:absolute;right:1.1rem;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:translateY(-50%) rotate(45deg);opacity:.6}
+.dev::before{content:attr(data-initial);position:absolute;left:.9rem;top:.95rem;width:2.4rem;height:2.4rem;border-radius:12px;display:grid;place-items:center;font-weight:750;color:#fff;background:var(--grad)}
+.dev[data-tone=ok]::before{background:linear-gradient(135deg,#1fbf7a,#3ddc97)}.dev[data-tone=warn]::before{background:linear-gradient(135deg,#f59e0b,#ffc145);color:#2a1a00}.dev[data-tone=due]::before{background:linear-gradient(135deg,#e11d48,#ff5d6c)}.dev[data-tone=idle]::before{background:#2a2f3b;color:var(--muted)}
+div.dev,.dev:not([data-initial]){padding-left:1rem}div.dev::before,.dev:not([data-initial])::before{display:none}
+.dev b{display:block;font-size:1.02rem;font-weight:650}
+.id{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--muted);font-size:.85rem}
+.chip{display:inline-block;font-size:.75rem;font-weight:650;padding:.18rem .6rem;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:#c9ccd4;margin:.4rem .3rem 0 0}
+.chip.ok{color:var(--ok);background:rgba(61,220,151,.12)}.chip.due{color:var(--bad);background:rgba(255,93,108,.13)}.chip.warn{color:var(--warn);background:rgba(255,193,69,.13)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.6rem 0}
+.stats div{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:.85rem .8rem;text-align:left;background:var(--surf)}
+.stats div::after{content:"";position:absolute;inset:auto -30% -60% auto;width:90px;height:90px;border-radius:50%;background:var(--tone,var(--info));opacity:.18;filter:blur(8px)}
+.stats div:nth-child(1){--tone:var(--ok)}.stats div:nth-child(2){--tone:var(--warn)}.stats div:nth-child(3){--tone:var(--bad)}
+.stats b{display:block;font-size:1.75rem;font-weight:750;letter-spacing:-.03em;color:var(--tone,var(--ink))}.stats small{font-size:.75rem;line-height:1.25;display:block}
 ul.hist{padding-left:1.2rem;font-size:.9rem}
-video{width:100%;border-radius:12px;background:#111;margin-top:.75rem}
-textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top:1rem}summary{font-weight:600;cursor:pointer;min-height:44px;padding:.6rem 0}
-.top{display:flex;align-items:center;justify-content:space-between}.top button{width:auto;min-height:40px;padding:0 1rem;margin:0}
+video{width:100%;border-radius:16px;background:#000;margin-top:.75rem}
+textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top:1rem}summary{font-weight:650;cursor:pointer;min-height:44px;padding:.6rem 0}
+.brief{position:relative;overflow:hidden;border:0;background:linear-gradient(140deg,#ff8a3d 0%,#ff4f7b 55%,#8b5cf6 120%);box-shadow:0 18px 40px rgba(255,79,123,.3)}
+.brief::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
+.brief small,.brief p,.brief #bSub{color:rgba(255,255,255,.85)}.brief #bDate{text-transform:uppercase;letter-spacing:.1em;font-size:.72rem;font-weight:700}
+.brief h2{font-size:1.45rem;line-height:1.2;margin:.25rem 0 .35rem;color:#fff;font-weight:750;letter-spacing:-.02em;position:relative;z-index:1}
+.todo{list-style:none;padding:0;margin:.4rem 0 0;position:relative;z-index:1}
+.todo li button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;margin:.4rem 0 0;padding:.55rem .95rem;text-align:left;border-radius:14px;background:rgba(10,10,20,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 .95rem/1.3 inherit;box-shadow:none}
+.todo li button b{min-width:2rem;text-align:center;font-size:1rem;margin-left:.75rem;padding:.15rem .5rem;border-radius:999px;background:#fff;color:#1b1030}
+.todo li.due b{background:#fff;color:#d61f45}.todo li.warn b{background:#ffe7a8;color:#5a3a00}
+.dev.alert{border-left:0;background:linear-gradient(90deg,rgba(255,93,108,.14),rgba(255,93,108,.02) 60%),var(--surf);border-color:rgba(255,93,108,.3)}
+.dev.alert.warn{background:linear-gradient(90deg,rgba(255,193,69,.13),rgba(255,193,69,.02) 60%),var(--surf);border-color:rgba(255,193,69,.28)}.dev.alert.warn::before{background:linear-gradient(135deg,#f59e0b,#ffc145);color:#2a1a00}
+.dev.alert::before{background:linear-gradient(135deg,#e11d48,#ff5d6c)}
+.dev small{display:block;margin-top:.15rem}
+.rep{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin:.6rem 0;padding:.7rem .85rem;border-radius:12px;background:rgba(255,255,255,.04);border-left:3px solid var(--accent)}
+h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:1.9rem 0 .2rem;font-weight:700}h2.head::after{content:"";flex:1;height:1px;background:var(--line)}
+#alerts h2::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--bad);margin-right:.5rem;box-shadow:0 0 0 4px rgba(255,93,108,.2);vertical-align:middle}
+#probs h2::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--accent);margin-right:.5rem;box-shadow:0 0 0 4px rgba(255,122,69,.2);vertical-align:middle}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;margin:0 -16px;padding:max(.75rem,env(safe-area-inset-top)) 16px .75rem;background:rgba(7,8,12,.72);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+.top button{width:auto;min-height:36px;padding:0 .9rem;margin:0;font-size:.85rem;border-radius:10px}
+.brand{display:flex;align-items:center;gap:.6rem}.brand i{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font:800 .95rem/1 inherit;font-style:normal;color:#fff;box-shadow:0 4px 14px rgba(255,79,123,.4)}.brand span{display:block;font-size:.7rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+#vHome:not([data-tab=today]) [data-pane=today],#vHome:not([data-tab=problems]) [data-pane=problems],#vHome:not([data-tab=devices]) [data-pane=devices],#vHome:not([data-tab=shops]) [data-pane=shops]{display:none}
+[data-pane] h2.head:first-child{margin-top:1.2rem}
+[data-pane=shops]:has(#accts:not(.hidden)) #shEmpty,[data-pane=shops]:has(#shops:not(.hidden)) #shEmpty{display:none}
+.none{padding:2rem 1rem;text-align:center;border:1px dashed var(--line);border-radius:18px}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:20;width:min(34rem,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:.2rem;padding:.35rem;border-radius:20px;background:rgba(20,23,31,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.tabs button{margin:0;min-height:52px;border-radius:15px;font-size:.78rem;font-weight:650;background:transparent;color:var(--muted);box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem}
+.tabs button::before{content:attr(data-icon);font-size:1.15rem;line-height:1;color:var(--ink)}
+.tabs button{position:relative;font-size:.68rem;min-height:56px}.tabs button.on{background:rgba(255,122,69,.14);color:#fff}.tabs button.on::before{color:var(--accent)}
+.badge{position:absolute;top:.3rem;left:calc(50% + .45rem);min-width:1.1rem;height:1.1rem;padding:0 .3rem;border-radius:999px;background:var(--bad);color:#fff;font-size:.65rem;line-height:1.1rem;font-weight:800}
+.top .row button{width:auto}
+#search{border-radius:14px;padding-left:2.4rem;background:#0b0d13 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aa0ad' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat .85rem center}
+.back{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;width:auto!important;min-height:44px;padding:0!important;font-weight:650}
+.back::before{content:"‹ ";font-size:1.2rem}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>JobTrack owner</h1><button id="lockBtn" class="ghost hidden">Lock</button></div>
+<div class="top"><div class="brand"><i aria-hidden="true">J</i><div><h1>JobTrack owner</h1><span>Master view</span></div></div><div class="row"><button id="refresh" class="ghost hidden" aria-label="Refresh">↻ Refresh</button><button id="lockBtn" class="ghost hidden">Lock</button></div></div>
 
 <div id="vLoading"><p>Checking this phone…</p></div>
 
@@ -96,19 +139,18 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 </section>
 </div>
 
-<div id="vHome" class="hidden">
-<div class="stats"><div><b id="sActive">0</b><small>active</small></div><div><b id="sSoon">0</b><small>run out within 7 days</small></div><div><b id="sDue">0</b><small>out of time</small></div></div>
-<p id="sDoneLine"><small id="sDoneLbl"></small></p>
-<div class="bar"><button id="goAdd">Add device</button><button id="goBulk" class="ghost">Month codes</button></div>
-<button id="refresh" class="ghost hidden">Refresh</button>
-<label for="search" class="hidden">Search</label>
-<input id="search" placeholder="Search name or shop ID" style="margin-top:.75rem" autocomplete="off">
-<div id="list"></div>
-<section id="accts" class="hidden">
-<h2>Shops</h2>
-<p><small id="aSummary"></small></p>
-<div id="aList"></div>
-<p id="acctMsg" class="msg"></p>
+<div id="vHome" class="hidden" data-tab="today">
+<div data-pane="today">
+<section id="brief" class="brief" aria-live="polite">
+<small id="bDate"></small>
+<h2 id="bHead"></h2>
+<p id="bLine"><small id="bSub"></small></p>
+<ul id="bTodo" class="todo"></ul>
+</section>
+<section id="alerts" class="hidden">
+<h2>Alerts</h2>
+<p><small>Devices that are locked, tampered with, silent or about to run out. Tap one to sort it.</small></p>
+<div id="alList"></div>
 </section>
 <section id="moveOut" class="hidden">
 <h2>This is the old copy</h2>
@@ -117,6 +159,36 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 <button id="moveCopy" class="ghost">Copy the move code instead</button>
 <p id="moveMsg" class="msg"></p>
 </section>
+</div>
+<div data-pane="problems">
+<h2 class="head">Problem reports</h2>
+<p id="pEmpty" class="none">No problems reported. When a shop taps Report a problem, it lands here and your phone gets a ping.</p>
+<section id="probs" class="hidden">
+<h2>Problem reports</h2>
+<p><small>Sent from Settings → Report a problem on a shop's device. Mark one done once it's sorted.</small></p>
+<div id="pList"></div>
+<p id="pMsg" class="msg"></p>
+</section>
+</div>
+<div data-pane="devices">
+<h2 class="head">Devices</h2>
+<div class="stats"><div><b id="sActive">0</b><small>active</small></div><div><b id="sSoon">0</b><small>run out within 7 days</small></div><div><b id="sDue">0</b><small>out of time</small></div></div>
+<p id="sDoneLine"><small id="sDoneLbl"></small></p>
+<div class="bar"><button id="goAdd">Add device</button><button id="goBulk" class="ghost">Month codes</button></div>
+<label for="search" class="hidden">Search</label>
+<input id="search" placeholder="Search name or shop ID" style="margin-top:.75rem" autocomplete="off">
+<div id="list"></div>
+<p id="empty" class="hidden">No devices yet. Tap Add device, then scan the QR in the SUNMI's Settings → Access code.</p>
+</div>
+<div data-pane="shops">
+<h2 class="head">Shops</h2>
+<p id="shEmpty" class="none">Shops appear here once their devices check in and set up an account.</p>
+<section id="accts" class="hidden">
+<h2>Shops</h2>
+<p><small id="aSummary"></small></p>
+<div id="aList"></div>
+<p id="acctMsg" class="msg"></p>
+</section>
 <section id="shops" class="hidden">
 <h2>Shops on your sync server</h2>
 <div class="stats"><div><b id="oJobs">0</b><small>open jobs</small></div><div><b id="oReady">0</b><small>ready to collect</small></div><div><b id="oOverdue">0</b><small>overdue</small></div></div>
@@ -124,10 +196,10 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 <div id="oList"></div>
 <p><small>Tap a shop to change its access, users, details or card payments.</small></p>
 </section>
-<p id="empty" class="hidden">No devices yet. Tap Add device, then scan the QR in the SUNMI's Settings → Access code.</p>
-<button id="goSettings" class="ghost">Backups and settings</button>
+</div>
 <p id="homeMsg" class="msg"></p>
 </div>
+<nav id="tabs" class="tabs hidden" aria-label="Main"><button id="tabToday" data-icon="☀">Today<span id="tbToday" class="badge hidden"></span></button><button id="tabProblems" data-icon="⚑">Problems<span id="tbProblems" class="badge hidden"></span></button><button id="tabDevices" data-icon="▤">Devices</button><button id="tabShops" data-icon="⌂">Shops</button><button id="goSettings" data-icon="⚙">Settings</button></nav>
 
 <div id="vAdd" class="hidden">
 <section>
@@ -161,9 +233,18 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 <button id="dSave" class="ghost">Save details</button>
 </section>
 <section>
+<div id="temporaryPass">
+<h2>Temporary access</h2>
+<p>One use on a registered primary device, without a card. Access ends at the chosen time without a grace period. A new pass replaces any unused pass.</p>
+<label for="passUntil">Expires in your local time (within 24 hours)</label>
+<input id="passUntil" type="datetime-local">
+<button id="issuePass" class="ghost">Create 5-digit pass</button>
+<p id="passMsg" class="msg" role="status"></p>
+</div>
 <h2>Monthly code</h2>
 <label for="dMonth">Month</label><input id="dMonth" type="month">
 <button id="dMake">Make code</button>
+<label class="chk"><input id="dWeb" type="checkbox"> iPhone shop (web app, no hardware check)</label>
 <button id="dApprove" class="ghost">Approve online to the end of this month</button>
 <button id="dEndApprove" class="ghost">End online approval now</button>
 <p id="codeMsg" class="msg"></p>
@@ -273,6 +354,7 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 <label for="regUrl">Check-in address</label>
 <input id="regUrl" placeholder="https://jobtrack-registry.yourname.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
 <button id="saveReg" class="ghost">Save address</button>
+<p><small><b>Phone alerts.</b> Problem reports, devices going read-only or tampered with, new devices and an 8am daily brief can pop up on this phone through the free ntfy app. Install ntfy, subscribe to a long random topic name only you know, then on the Mac run <code>npx wrangler secret put NTFY_TOPIC</code> in <code>worker/registry</code> and paste the same name. Alerts never include what a shop wrote.</small></p>
 </section>
 <section>
 <h2>Public key</h2>
@@ -289,6 +371,7 @@ textarea.plain{font:inherit;min-height:5rem;word-break:normal}details{margin-top
 </div>
 </main>
 <script>
+if (window.top !== window.self) { document.documentElement.remove(); throw new Error('framed'); }
 /* qrcode-generator 1.4.4, (c) 2009 Kazuhiko Arase, MIT licence */
 //---------------------------------------------------------------------
 //
@@ -2721,8 +2804,12 @@ var JT = (function () {
   var vault = null, S = null, pendingAdd = null, current = null, pendingMove = null, moving = null;
 
   function views(name) {
+    msg("passMsg", "");
+    $("passUntil").value = "";
     ["vLoading", "vSetup", "vLock", "vHome", "vAdd", "vDevice", "vShop", "vBulk", "vSettings"].forEach(function (v) { show(v, v === name); });
     show("lockBtn", !!S);
+    show("tabs", !!S && ["vLoading", "vSetup", "vLock"].indexOf(name) < 0);
+    document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", name === "vSettings" ? b.id === "goSettings" : name === "vHome" && b.id === "tab" + tab.charAt(0).toUpperCase() + tab.slice(1)); });
     window.scrollTo(0, 0);
   }
 
@@ -2765,7 +2852,7 @@ var JT = (function () {
   }
 
   // Time remaining: what the device last reported, else the end of the latest month we made a code for.
-  var DAY = 86400000, GRACE = 7 * DAY;
+  var DAY = 86400000;
   function accessEnd(d) {
     if (d.online && d.online.state === "OFF") return Infinity;
     if (d.online && d.online.until > 0) return d.online.until;
@@ -2783,8 +2870,7 @@ var JT = (function () {
       var until = new Date(end - 1).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" });
       return { label: (days === 1 ? "1 day left" : days + " days left") + " (to " + until + ")", cls: days <= 7 ? "warn" : "ok", sort: left };
     }
-    if (left > -GRACE) { var g = Math.ceil((GRACE + left) / DAY); return { label: "Ran out: read-only in " + g + (g === 1 ? " day" : " days"), cls: "due", sort: left }; }
-    return { label: "Read-only since " + new Date(end + GRACE).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }), cls: "due", sort: left };
+    return { label: "Read-only since " + new Date(end).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }), cls: "due", sort: left };
   }
 
   // ---- startup
@@ -2928,6 +3014,7 @@ var JT = (function () {
     document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea").forEach(function (i) { i.value = ""; });
     ["dTitle", "dShop", "dChips", "dHist"].forEach(function (id) { $(id).textContent = ""; });
     ["dResult", "dUResult"].forEach(function (id) { show(id, false); });
+    reports = []; ["pList", "alList", "bTodo"].forEach(function (id) { $(id).innerHTML = ""; });
     $("bList").innerHTML = ""; $("list").innerHTML = ""; $("oList").innerHTML = ""; $("oSummary").textContent = ""; show("shops", false);
     if (vault) views("vLock");
   }
@@ -2938,7 +3025,7 @@ var JT = (function () {
     else if (S && Date.now() - hiddenAt > AUTO_LOCK_MS) lock();
   });
   var idle;
-  function poke() { clearTimeout(idle); idle = setTimeout(function () { if (S) lock(); }, AUTO_LOCK_MS * 2); }
+  function poke() { clearTimeout(idle); idle = setTimeout(function () { if (S) lock(); }, AUTO_LOCK_MS); }
   ["click", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, poke, { passive: true }); });
 
   // ---- online check-ins (Cloudflare Worker; reads signed by this phone's key)
@@ -2966,7 +3053,7 @@ var JT = (function () {
         d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [], account: String(o.account || "").slice(0, 11), removed: o.removed === true };
         if (d.online.version) d.appVersion = d.online.version;
       });
-      await save(); renderHome(); refreshAccounts();
+      await save(); await refreshReports(); renderHome(); refreshAccounts();
       msg("homeMsg", online.length + " device" + (online.length === 1 ? "" : "s") + " checked in" + (found ? ", " + found + " new added to your list." : "."));
     } catch (e) { if (S) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
@@ -2979,6 +3066,88 @@ var JT = (function () {
       if (!res.ok) throw new Error();
       renderAccounts((await res.json()).accounts || []);
     } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
+  }
+  // ---- problem reports from shops (Settings → Report a problem); the text is the shop's own words
+  var reports = [], KINDS = { app: "The app", printer: "Printer or receipts", sync: "Backup or other devices", payments: "Payments", access: "Licence or access code", other: "Something else" };
+  async function refreshReports() {
+    var url = regUrl(); if (!url || !S) return;
+    try {
+      var res = await fetch(url + "/reports", { headers: { authorization: await regAuth("reports") }, cache: "no-store" });
+      if (!res.ok) throw new Error();
+      reports = ((await res.json()).reports || []).filter(function (r) { return r && /^\d{10,16}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(r.id); });
+      reports.sort(function (a, b) { return b.at - a.at; });
+      msg("pMsg", "");
+    } catch (e) { msg("pMsg", "Couldn't load problem reports.", true); }
+  }
+  function renderReports() {
+    var box = $("pList"); box.innerHTML = "";
+    reports.forEach(function (r) {
+      var d = S.devices.find(function (x) { return x.shop === r.shop; }), card = el("div", "dev alert");
+      card.appendChild(el("b", null, (d && d.name) || r.shop));
+      var chips = el("div");
+      chips.appendChild(el("span", "chip due", KINDS[r.kind] || "Something else"));
+      chips.appendChild(el("span", "chip", ago(+r.at)));
+      if (r.platform) chips.appendChild(el("span", "chip", (r.platform === "iphone" ? "iPhone" : "Android") + (r.version ? " " + String(r.version).slice(0, 20) : "")));
+      card.appendChild(chips);
+      card.appendChild(el("p", "rep", String(r.text || "").slice(0, 500)));
+      var bar = el("div", "bar");
+      if (d) { var o = el("button", "ghost small", "Open device"); o.onclick = function () { openDevice(r.shop); }; bar.appendChild(o); }
+      var done = el("button", "small", "Mark done");
+      done.onclick = async function () {
+        done.disabled = true;
+        try {
+          var res = await fetch(regUrl() + "/reports/" + r.id, { method: "DELETE", headers: { authorization: await regAuth("report-done:" + r.id) } });
+          if (!res.ok) throw new Error();
+          reports = reports.filter(function (x) { return x.id !== r.id; }); renderHome();
+        } catch (e) { done.disabled = false; msg("pMsg", "Couldn't mark it done. Try again.", true); }
+      };
+      bar.appendChild(done); card.appendChild(bar); box.appendChild(card);
+    });
+    show("probs", reports.length > 0); show("pEmpty", reports.length === 0);
+    $("tbProblems").textContent = reports.length; show("tbProblems", reports.length > 0);
+  }
+  /** Alerts worth acting on today, worst first. */
+  function alertsFor(devs, rem, now) {
+    var out = [], envNames = { hook: "tampering tools", debugger: "a debugger", cloned: "an app cloner", root: "root access" };
+    devs.forEach(function (d) {
+      if (d.paused) return;
+      var o = d.online || {}, bad = (o.env || []).filter(function (f) { return envNames[f]; });
+      if (bad.length) out.push({ d: d, cls: "", why: "Shows " + bad.map(function (f) { return envNames[f]; }).join(", ") + ". Renewals are paused until you look." , rank: 0 });
+      else if (o.state === "LOCKED" || rem[d.shop].sort <= 0) out.push({ d: d, cls: "", why: rem[d.shop].label + ". It can only collect jobs.", rank: 1 });
+      else if (o.lastSeen && now - o.lastSeen > 3 * DAY) out.push({ d: d, cls: "warn", why: "Hasn't checked in for " + Math.floor((now - o.lastSeen) / DAY) + " days. Is it switched off or offline?", rank: 2 });
+      else if (rem[d.shop].sort > 0 && rem[d.shop].sort <= 7 * DAY) out.push({ d: d, cls: "warn", why: "Runs out soon: " + rem[d.shop].label + ".", rank: 3 });
+    });
+    return out.sort(function (a, b) { return a.rank - b.rank; });
+  }
+  function renderBrief(active, rem, month) {
+    var now = Date.now(), hour = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "numeric", hour12: false }).format(new Date(now));
+    var alerts = alertsFor(S.devices, rem, now), noCode = active.filter(function (d) { return lastCodeMonth(d) < month && accessEnd(d) !== Infinity; }).length;
+    var unpaid = active.filter(function (d) { return !d.paid[month]; }).length;
+    $("bDate").textContent = new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
+    var todo = [];
+    if (reports.length) todo.push(["due", "Problem reports to read", reports.length, function () { setTab("problems"); }]);
+    var urgent = alerts.filter(function (a) { return !a.cls; }).length, soon = alerts.length - urgent;
+    if (urgent) todo.push(["due", "Devices locked or tampered with", urgent, function () { $("alerts").scrollIntoView({ behavior: "smooth" }); }]);
+    if (soon) todo.push(["warn", "Devices silent or running out soon", soon, function () { $("alerts").scrollIntoView({ behavior: "smooth" }); }]);
+    if (noCode) todo.push(["warn", "Still need a " + monthName(month) + " code", noCode, function () { $("goBulk").click(); }]);
+    if (unpaid) todo.push(["", "Not marked paid for " + monthName(month), unpaid, function () { setTab("devices"); }]);
+    $("bHead").textContent = (hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening") + ". " + (todo.length ? (todo.length === 1 ? "One thing to look at." : todo.length + " things to look at.") : "All clear.");
+    var seen = S.devices.filter(function (d) { return d.online && now - d.online.lastSeen < DAY; }).length;
+    $("bSub").textContent = active.length + " active device" + (active.length === 1 ? "" : "s") + (regUrl() ? ", " + seen + " checked in today" : "") + ".";
+    var ul = $("bTodo"); ul.innerHTML = "";
+    todo.forEach(function (t) {
+      var li = el("li", t[0]), b = el("button"); b.appendChild(el("span", null, t[1])); b.appendChild(el("b", null, String(t[2]))); b.onclick = t[3];
+      li.appendChild(b); ul.appendChild(li);
+    });
+    var box = $("alList"); box.innerHTML = "";
+    alerts.forEach(function (a) {
+      var b = el("button", "dev alert " + a.cls); b.dataset.initial = a.cls ? "!" : "✕";
+      b.appendChild(el("b", null, a.d.name || a.d.shop)); b.appendChild(el("small", null, a.why));
+      b.onclick = function () { openDevice(a.d.shop); }; box.appendChild(b);
+    });
+    show("alerts", alerts.length > 0);
+    $("tbToday").textContent = alerts.length; show("tbToday", alerts.length > 0);
+    renderReports();
   }
   function renderAccounts(list) {
     show("accts", true);
@@ -3189,6 +3358,7 @@ var JT = (function () {
   };
 
   // ---- home
+  var tab = "today";
   function renderHome() {
     views("vHome");
     var month = ukMonth(0), q = $("search").value.trim().toLowerCase();
@@ -3198,13 +3368,15 @@ var JT = (function () {
     S.devices.forEach(function (d) { rem[d.shop] = remaining(d, now); });
     $("sSoon").textContent = active.filter(function (d) { var s = rem[d.shop].sort; return s > 0 && s <= 7 * DAY; }).length;
     $("sDue").textContent = active.filter(function (d) { return rem[d.shop].sort <= 0; }).length;
+    renderBrief(active, rem, month);
     $("sDoneLbl").textContent = active.filter(function (d) { return lastCodeMonth(d) >= month; }).length + " of " + active.length + " have a code made for " + monthName(month) + ".";
     var list = $("list"); list.innerHTML = "";
     var sorted = S.devices.slice().sort(function (a, b) {
       return rem[a.shop].sort - rem[b.shop].sort || (a.name || a.shop).localeCompare(b.name || b.shop);
     });
     sorted.filter(function (d) { return !q || (d.name + " " + d.shop + " " + d.contact).toLowerCase().indexOf(q) >= 0; }).forEach(function (d) {
-      var b = el("button", "dev");
+      var b = el("button", "dev"), rm0 = rem[d.shop];
+      b.dataset.initial = (d.name || d.shop).trim().charAt(0).toUpperCase(); b.dataset.tone = rm0.cls || "idle";
       b.appendChild(el("b", null, d.name || (d.found ? "New device (found online)" : "Unnamed device")));
       b.appendChild(el("span", "id", d.shop));
       var rm = rem[d.shop], chips = el("div");
@@ -3223,6 +3395,8 @@ var JT = (function () {
   document.querySelectorAll(".back").forEach(function (b) { b.onclick = function () { stopScan(); msg("homeMsg", ""); renderHome(); }; });
   $("goAdd").onclick = function () { ["aShop", "aName", "aContact"].forEach(function (i) { $(i).value = ""; }); msg("addMsg", ""); views("vAdd"); };
   $("goBulk").onclick = function () { $("bMonth").value = ukMonth(+new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" }).format(new Date()) >= 20 ? 1 : 0); $("bList").innerHTML = ""; msg("bulkMsg", ""); views("vBulk"); };
+  function setTab(t) { tab = t; $("vHome").dataset.tab = t; msg("homeMsg", ""); renderHome(); }
+  ["today", "problems", "devices", "shops"].forEach(function (t) { $("tab" + t.charAt(0).toUpperCase() + t.slice(1)).onclick = function () { setTab(t); }; });
   $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); msg("safeMsg", ""); views("vSettings"); renderSafe(); };
 
   // ---- add
@@ -3333,10 +3507,12 @@ var JT = (function () {
   }
   function renderDevice() {
     var d = dev(), month = $("dMonth").value || ukMonth(0);
+    show("temporaryPass", !d.online || (!d.online.removed && (!d.online.account || d.online.account === d.shop)));
     var chips = $("dChips"); chips.innerHTML = "";
     var rm = remaining(d); chips.appendChild(el("span", "chip " + rm.cls, rm.label)); var st = deviceState(d, ukMonth(0)); chips.appendChild(el("span", "chip " + st.cls, st.label)); onlineChips(d, chips);
     $("dPaidMonth").textContent = monthName(month);
     $("dPaid").checked = !!d.paid[month];
+    $("dWeb").checked = !!d.web;
     $("dPause").textContent = d.paused ? "Resume this device" : "Pause this device";
     var hist = $("dHist"); hist.innerHTML = "";
     d.codes.slice().reverse().slice(0, 24).forEach(function (c) {
@@ -3351,6 +3527,7 @@ var JT = (function () {
     var d = dev(); d.found = false; d.name = $("dName").value.trim().slice(0, 80); d.contact = $("dContact").value.trim().slice(0, 120); d.notes = $("dNotes").value.trim().slice(0, 500);
     await save(); $("dTitle").textContent = d.name || "Unnamed device"; msg("devMsg", "Saved.");
   };
+  $("dWeb").onchange = async function () { dev().web = $("dWeb").checked; await save(); };
   $("dPaid").onchange = async function () {
     var d = dev(), month = $("dMonth").value; if (!month) return;
     if ($("dPaid").checked) d.paid[month] = Date.now(); else delete d.paid[month];
@@ -3392,13 +3569,36 @@ var JT = (function () {
 
   // Online approval: the device gets 7-day licences at each check-in until the date set here, and ending it stops
   // the next one. For devices that can't pass the hardware check (older SUNMIs), this is the stoppable option.
+  $("issuePass").onclick = async function () {
+    var d = dev(), registry = regUrl(), owner = S;
+    var until = new Date($("passUntil").value).getTime();
+    if (!registry) return msg("passMsg", "Set the check-in service address first.", true);
+    if (!(until > Date.now() && until <= Date.now() + 86400000))
+      return msg("passMsg", "Choose a future time within 24 hours.", true);
+    this.disabled = true;
+    msg("passMsg", "Creating pass…");
+    try {
+      var auth = await regAuth("pass:" + d.shop + ":" + until);
+      var res = await fetch(registry + "/devices/" + d.shop + "/pass?until=" + until,
+        { method: "PUT", headers: { authorization: auth } });
+      var data = await res.json();
+      if (!S || S !== owner || current !== d.shop) return;
+      if (data.error === "pass_active") return msg("passMsg", "Temporary access is already active. Wait until it expires before issuing another pass.", true);
+      if (res.status === 409) return msg("passMsg", "Check that this is the registered primary device and it has completed its device check.", true);
+      if (!res.ok || !/^[0-9]{5}$/.test(data.code) || data.until !== until) throw new Error();
+      msg("passMsg", "Pass " + data.code + " for " + d.shop + " expires " + new Date(until).toLocaleString() + ".");
+    } catch (e) {
+      if (S === owner && current === d.shop) msg("passMsg", "Could not issue a pass. Check your connection and try again.", true);
+    } finally { this.disabled = false; }
+  };
+
   async function setOnlineAccess(d, until) {
     if (!regUrl()) { msg("codeMsg", "Add the check-in service address in Backups and settings first.", true); return; }
     try {
-      var res = await fetch(regUrl() + "/devices/" + d.shop + "/access?until=" + until, { method: "PUT", headers: { authorization: await regAuth("access:" + d.shop + ":" + until) } });
+      var res = await fetch(regUrl() + "/devices/" + d.shop + "/access?until=" + until + (d.web ? "&web=1" : ""), { method: "PUT", headers: { authorization: await regAuth("access:" + d.shop + ":" + until + (d.web ? ":web" : "")) } });
       if (res.status === 409) throw new Error("This device hasn't registered its key yet. Open JobTrack on it while it's online, then try again.");
       if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
-      msg("codeMsg", until ? "Approved. The device picks up a 7-day licence at its next check-in and renews until " + new Date(until - 1).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) + "." : "Online approval ended. The device's current licence runs out within 7 days, plus the grace period.");
+      msg("codeMsg", until ? "Approved. The device picks up a 7-day licence at its next check-in and renews until " + new Date(until - 1).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) + "." : "Online approval ended. The device's current licence runs out within 7 days, then it goes read-only straight away (no grace period).");
     } catch (e) { msg("codeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
   $("dApprove").onclick = function () { var month = $("dMonth").value || ukMonth(0); setOnlineAccess(dev(), JT.monthEnd(month)); };
@@ -3580,7 +3780,7 @@ var JT = (function () {
         d.notes = String(x.notes || ""); d.addedAt = +x.addedAt || Date.now(); d.paused = !!x.paused; d.appVersion = String(x.appVersion || "");
         d.codes = Array.isArray(x.codes) ? x.codes.filter(function (c) { return c && /^\d{4}-\d{2}$/.test(c.month); }) : [];
         d.paid = (x.paid && typeof x.paid === "object") ? x.paid : {};
-        d.found = !!x.found; if (x.online && typeof x.online === "object") d.online = x.online;
+        d.found = !!x.found; d.web = !!x.web; if (x.online && typeof x.online === "object") d.online = x.online;
         return d;
       });
       list.forEach(function (x) {
@@ -3588,6 +3788,7 @@ var JT = (function () {
         if (!d) { S.devices.push(x); added++; return; }
         x.codes.forEach(function (c) { if (!d.codes.some(function (k) { return k.month === c.month && k.at === c.at; })) d.codes.push(c); });
         d.codes.sort(function (a, b) { return a.at - b.at; });
+        if (x.web) d.web = true;
         Object.keys(x.paid || {}).forEach(function (m) { if (!d.paid[m]) d.paid[m] = x.paid[m]; });
         ["name", "contact", "notes", "appVersion"].forEach(function (k) { if (!d[k] && x[k]) d[k] = x[k]; });
       });
