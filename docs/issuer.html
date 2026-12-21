@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-HzViptooar/mQ23H8tf0VS7KxQg3QglReptR08m8XX4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-eGditVudY3YqqcNBPhp2F4xXrEftiE6SHcIxZnhXg/w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -198,6 +198,13 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div data-pane="shops">
 <h2 class="head">Shops</h2>
 <p id="shEmpty" class="none">Shops appear here once their devices check in and set up an account.</p>
+<section id="bstats" class="hidden">
+<h2>Business stats</h2>
+<div class="stats"><div><b id="bsShops">0</b><small>shops</small></div><div><b id="bsPaying">0</b><small>paying</small></div><div><b id="bsMrr">£0</b><small>a month (est.)</small></div></div>
+<ul id="bsLines"></ul>
+<div class="bar"><button id="bsDl" class="ghost">Download for Logseq</button></div>
+<p><small>Made on this phone from the shop list below: plans, sign-up dates, business types and devices. Nothing new is collected and no shop's job or customer records are used, so this stays within the ICO fee exemption for accounts and forecasts.</small></p>
+</section>
 <section id="accts" class="hidden">
 <h2>Shops</h2>
 <p><small id="aSummary"></small></p>
@@ -343,6 +350,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <label for="sPass">Your password</label>
 <input id="sPass" type="password" autocomplete="current-password">
 <button id="exportList">Download device list backup</button>
+<button id="exportServer" class="ghost">Download check-in service backup</button>
 <button id="exportKey" class="ghost">Download key backup</button>
 <label for="importFile">Bring back a device list backup</label>
 <input id="importFile" type="file" accept=".json,application/json">
@@ -3161,7 +3169,8 @@ var JT = (function () {
     try {
       var res = await fetch(url + "/accounts", { headers: { authorization: await regAuth("accounts") }, cache: "no-store" });
       if (!res.ok) throw new Error();
-      renderAccounts((await res.json()).accounts || []);
+      var accts = (await res.json()).accounts || [];
+      renderAccounts(accts); renderStats(accts);
     } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
   }
   // ---- problem reports from shops (Settings → Report a problem); the text is the shop's own words
@@ -3280,6 +3289,44 @@ var JT = (function () {
       box.appendChild(card);
     });
     $("aSummary").textContent = list.length ? list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + trial + " on free trial · " + paying + " paying · " + ending + " ending within 7 days · " + devs + " device" + (devs === 1 ? "" : "s") : "No shops have finished setup yet.";
+  }
+  // Fee-free: built only from account and plan facts (ICO fee exemption (f)(iii) forecasts), never from shops' job or customer records.
+  var PRICE = 12; // £ a month, as on buy.html; signup-code first months (£10) are not taken off
+  function businessStats(list, now) {
+    var paying = 0, trial = 0, ended = 0, none = 0, devs = 0, months = {}, types = {};
+    list.forEach(function (a) {
+      var p = a.plan || {}, live = (p.until || 0) > now, t = SHOP_TYPES[a.type] || "Type not set";
+      if (!p.status) none++; else if (!live) ended++; else if (p.status === "trialing") trial++; else paying++;
+      types[t] = types[t] || [0, 0]; types[t][0]++; if (live && p.status !== "trialing") types[t][1]++;
+      devs += (a.devices || []).length;
+      var j = Math.min.apply(null, (a.devices || []).map(function (d) { return d.joined || Infinity; }));
+      if (j !== Infinity) { var m = new Date(j).toISOString().slice(0, 7); months[m] = (months[m] || 0) + 1; }
+    });
+    var mon = function (m) { return new Date(m + "-15").toLocaleDateString("en-GB", { month: "short", year: "numeric" }); };
+    var lines = [
+      "Shops: " + list.length + " (paying " + paying + ", free trial " + trial + ", ended " + ended + ", no plan yet " + none + ")",
+      "Estimated monthly revenue: £" + paying * PRICE + " (" + paying + " × £" + PRICE + ")",
+      "Paying after trial: " + (paying + ended ? Math.round(100 * paying / (paying + ended)) + "% (" + paying + " of " + (paying + ended) + " whose trial or plan has ended)" : "none yet"),
+      "Sign-ups by month: " + (Object.keys(months).sort().reverse().slice(0, 6).map(function (m) { return mon(m) + " " + months[m]; }).join(", ") || "none yet"),
+      "By business type: " + Object.keys(types).sort().map(function (t) { return t + " " + types[t][0] + " (" + types[t][1] + " paying)"; }).join(", "),
+      "Devices: " + devs + (list.length ? " (" + (devs / list.length).toFixed(1) + " a shop)" : ""),
+    ];
+    return { paying: paying, mrr: paying * PRICE, lines: lines };
+  }
+  function logseqDate(t) {
+    var d = new Date(t), n = d.getDate(), s = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
+    return d.toLocaleDateString("en-GB", { month: "short" }) + " " + n + s + ", " + d.getFullYear();
+  }
+  function renderStats(list) {
+    var now = Date.now(), st = businessStats(list, now), ul = $("bsLines");
+    show("bstats", list.length > 0);
+    $("bsShops").textContent = list.length; $("bsPaying").textContent = st.paying; $("bsMrr").textContent = "£" + st.mrr;
+    ul.innerHTML = ""; st.lines.forEach(function (l) { ul.appendChild(el("li", null, l)); });
+    $("bsDl").onclick = function () {
+      var md = "- ## JobTrack business stats [[" + logseqDate(now) + "]]\n" + st.lines.map(function (l) { return "\t- " + l + "\n"; }).join("") + "\t- source:: owner app, account and plan facts only (ICO fee-free)\n";
+      var a = el("a"); a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" })); a.download = "JobTrack stats " + new Date(now).toISOString().slice(0, 10) + ".md";
+      document.body.appendChild(a); a.click(); a.remove();
+    };
   }
   async function acctChange(method, account, shop, role) {
     try {
@@ -3871,6 +3918,20 @@ var JT = (function () {
       download("jobtrack-device-list-" + new Date().toISOString().slice(0, 10) + ".json", { format: "jobtrack-device-list-backup", version: 1, salt: JT.b64(salt), iterations: ITER, iv: sealed.iv, data: sealed.data });
       $("sPass").value = ""; msg("setMsg", "Device list backup downloaded (" + S.devices.length + " devices). It opens with your password.");
     } catch (e) { msg("setMsg", e.message || "Couldn't make the backup.", true); }
+  };
+  // Everything the check-in service holds (licences, accounts, subscriptions), locked with your password. Keep a copy off this phone.
+  $("exportServer").onclick = async function () {
+    try {
+      var url = regUrl(); if (!url) throw new Error("Set the check-in service address first.");
+      msg("setMsg", "Preparing…");
+      var c = await checkPassword(); c.pkcs8.fill(0);
+      var res = await fetch(url + "/backup", { headers: { authorization: await regAuth("backup") }, cache: "no-store" });
+      if (!res.ok) throw new Error("The check-in service didn't send a backup (" + res.status + ").");
+      var data = await res.json(), salt = crypto.getRandomValues(new Uint8Array(16)), aes = await derive(c.pass, salt, ITER);
+      var sealed = await seal(aes, enc(data));
+      download("jobtrack-service-backup-" + new Date().toISOString().slice(0, 10) + ".json", { format: "jobtrack-service-backup", version: 1, salt: JT.b64(salt), iterations: ITER, iv: sealed.iv, data: sealed.data });
+      $("sPass").value = ""; msg("setMsg", "Check-in service backup downloaded (" + data.kv.length + " licence records, " + data.accounts.length + " account records). It opens with your password.");
+    } catch (e) { msg("setMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   };
   $("exportKey").onclick = async function () {
     try {
