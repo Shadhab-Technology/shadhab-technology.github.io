@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-ooUtMgWkKp4/4N1cEjPdwxxiqVdfEF9/hY3MJdVMavc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-HzViptooar/mQ23H8tf0VS7KxQg3QglReptR08m8XX4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -131,10 +131,25 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div id="vLock" class="hidden">
 <section>
 <h2>Locked</h2>
+<div id="pinBox" class="hidden">
+<label for="unlockPin">PIN</label>
+<input id="unlockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
+<button id="pinUnlock">Unlock with PIN</button>
+<div id="pinLocked" class="hidden">
+<p><small>Locked after 3 wrong PINs. An unlock code goes to your JobTrack Gmail and your Outlook. Type it with your PIN.</small></p>
+<button id="pinMail" class="ghost">Email me an unlock code</button>
+<label for="pinCode">Unlock code from the email</label>
+<input id="pinCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+</div>
+<p id="pinMsg" class="msg"></p>
+<button id="usePass" class="ghost small">Use my password instead</button>
+</div>
+<div id="passBox">
 <p>Enter your password to see your devices and make codes.</p>
 <label for="unlockPass">Password</label>
 <input id="unlockPass" type="password" autocomplete="current-password">
 <button id="unlock">Unlock</button>
+</div>
 <p id="lockMsg" class="msg"></p>
 </section>
 </div>
@@ -187,6 +202,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <h2>Shops</h2>
 <p><small id="aSummary"></small></p>
 <div id="aList"></div>
+<p><small>Shown: licence and account facts only (plan, days left, devices, app version, last seen). Not collected, to stay ICO fee-free: staff names, jobs, payments or customers.</small></p>
 <p id="acctMsg" class="msg"></p>
 </section>
 <section id="shops" class="hidden">
@@ -257,6 +273,12 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <label><input id="dPaid" type="checkbox">Paid for <span id="dPaidMonth"></span></label>
 <h2 style="margin-top:1rem">Codes made</h2>
 <ul id="dHist" class="hist"></ul>
+</section>
+<section>
+<h2>Reset the owner passcode</h2>
+<p><small>When the shop owner has forgotten it and can't get the email. Check it's really them first. They tap Forgot? on the lock screen, then "I have a code from JobTrack", and type this code. It works once, on this device only, for 15 minutes. You never see their passcode; jobs and customers stay.</small></p>
+<button id="dReset" class="ghost">Make passcode reset code</button>
+<p id="resetMsg" class="msg"></p>
 </section>
 <section>
 <h2>Remove the device lock</h2>
@@ -347,6 +369,17 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <label for="srvUrl">Sync server address</label>
 <input id="srvUrl" placeholder="https://your-server.example" autocomplete="off" spellcheck="false" inputmode="url">
 <button id="saveSrv" class="ghost">Save address</button>
+</section>
+<section>
+<h2>Unlock PIN</h2>
+<p><small>Unlock this phone's owner app with a 6-digit PIN. Tries are counted by your check-in service: 3 wrong PINs lock it until you type a code emailed to your JobTrack Gmail and Outlook. Your password still works and still protects your backups. The PIN can't be read from this phone: it only works with a secret your check-in service gives out after the right PIN.</small></p>
+<label for="pinNew">New PIN (6 digits)</label>
+<input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+<label for="pinPass">Your password</label>
+<input id="pinPass" type="password" autocomplete="current-password">
+<button id="pinSet" class="ghost">Set PIN</button>
+<button id="pinOff" class="ghost">Turn PIN off on this phone</button>
+<p id="pinSetMsg" class="msg"></p>
 </section>
 <section>
 <h2>Device check-ins</h2>
@@ -2885,7 +2918,7 @@ var JT = (function () {
     }
     vault = await store("readonly", function (s) { return s.get("vault"); });
     if (pendingMove) { var code = pendingMove; pendingMove = null; if (takeMove(code)) return; }
-    if (vault) return views("vLock");
+    if (vault) { views("vLock"); pinMode(!!localStorage.getItem("jobtrack-owner-pin") && !!regUrl()); return; }
     show("keyWarn", true);
     var legacy = await store("readonly", function (s) { return s.get("main"); });
     show("legacyNote", !!legacy);
@@ -3005,6 +3038,70 @@ var JT = (function () {
     finally { $("unlock").disabled = false; }
   }
   $("unlock").onclick = unlock;
+
+  // ---- 6-digit PIN (worker/registry/src/ownerpin.js): the password is sealed under PIN + a share the Worker
+  // releases only for the right PIN, so neither the PIN nor the password can be pulled from this phone's storage.
+  var PIN_KEY = "jobtrack-owner-pin";
+  async function pinVerifier(pin, salt) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+    return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: JT.unb64(salt), iterations: ITER, hash: "SHA-256" }, base, 256));
+  }
+  function hex(buf) { return Array.from(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
+  async function sha(t) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))); }
+  async function pinPost(body, auth) {
+    var res = await fetch(regUrl() + "/owner/pin", { method: "POST", headers: Object.assign({ "content-type": "text/plain" }, auth ? { authorization: auth } : {}), body: JSON.stringify(body) });
+    var r = await res.json().catch(function () { return {}; }); r.status = res.status; return r;
+  }
+  function pinMode(on) { show("pinBox", on); show("passBox", !on); show("pinLocked", false); msg("pinMsg", ""); }
+  async function pinOpen(op) {
+    var p = JSON.parse(localStorage.getItem(PIN_KEY) || "null"), pin = $("unlockPin").value;
+    if (!p || !regUrl()) return pinMode(false);
+    if (!/^[0-9]{6}$/.test(pin)) return msg("pinMsg", "Type your 6-digit PIN.", true);
+    msg("pinMsg", "Checking…"); $("pinUnlock").disabled = true;
+    try {
+      var v = await pinVerifier(pin, p.vsalt), r;
+      try { r = await pinPost(op === "code" ? { op: "code", v: v, code: $("pinCode").value.trim() } : { op: "open", v: v }); }
+      catch (e) { return msg("pinMsg", "Can't reach your check-in service. Use your password instead.", true); }
+      if (r.status === 423) { show("pinLocked", true); $("unlockPin").value = ""; return msg("pinMsg", "Locked after 3 wrong PINs.", true); }
+      if (r.error === "wrong_pin") { $("unlockPin").value = ""; return msg("pinMsg", "Wrong PIN." + (r.left ? " " + r.left + (r.left === 1 ? " try" : " tries") + " left before it locks." : ""), true); }
+      if (r.error === "wrong_code") return msg("pinMsg", "That unlock code isn't right.", true);
+      if (r.error === "no_code") return msg("pinMsg", "That code has expired. Email a new one.", true);
+      if (!r.share) return msg("pinMsg", "Couldn't check the PIN (" + (r.error || r.status) + "). Use your password instead.", true);
+      var aes = await derive(pin + ":" + r.share, JT.unb64(p.ksalt), 100000);
+      $("unlockPass").value = new TextDecoder().decode(await unseal(aes, p.pass));
+      $("unlockPin").value = ""; $("pinCode").value = ""; msg("pinMsg", "");
+      await unlock();
+      if (S) pinMode(true);
+    } catch (e) { msg("pinMsg", "This PIN no longer matches. Use your password, then set the PIN again.", true); }
+    finally { $("pinUnlock").disabled = false; }
+  }
+  $("pinUnlock").onclick = function () { pinOpen($("pinCode").value.trim() ? "code" : "open"); };
+  $("unlockPin").onkeydown = function (e) { if (e.key === "Enter") $("pinUnlock").click(); };
+  $("pinMail").onclick = async function () {
+    try {
+      var r = await pinPost({ op: "mail" });
+      msg("pinMsg", r.status === 200 ? "Code sent to your JobTrack Gmail and Outlook. Type it above with your PIN." : r.error === "wait" ? "Wait a minute before asking for another code." : r.error === "too_many" ? "Too many codes today. Use your password, or try tomorrow." : r.error === "not_locked" ? "It isn't locked. Type your PIN." : "Couldn't send the code (" + (r.error || r.status) + ").", r.status !== 200);
+    } catch (e) { msg("pinMsg", "Can't reach your check-in service.", true); }
+  };
+  $("usePass").onclick = function () { pinMode(false); };
+  $("pinSet").onclick = async function () {
+    var pin = $("pinNew").value, pass = $("pinPass").value;
+    if (!/^[0-9]{6}$/.test(pin)) return msg("pinSetMsg", "The PIN must be exactly 6 digits.", true);
+    if (!regUrl()) return msg("pinSetMsg", "Set the check-in address first: the PIN is checked there.", true);
+    msg("pinSetMsg", "Setting the PIN…");
+    try {
+      try { await unseal(await derive(pass, JT.unb64(vault.salt), vault.iterations), vault.key); } catch (e) { return msg("pinSetMsg", "Wrong password.", true); }
+      var vsalt = JT.b64(crypto.getRandomValues(new Uint8Array(16))), ksalt = JT.b64(crypto.getRandomValues(new Uint8Array(16)));
+      var share = hex(crypto.getRandomValues(new Uint8Array(32))), vh = await sha(await pinVerifier(pin, vsalt));
+      var r = await pinPost({ op: "set", vh: vh, share: share }, await regAuth("pinset:" + vh + ":" + await sha(share)));
+      if (r.status !== 200) return msg("pinSetMsg", "Your check-in service refused (" + (r.error || r.status) + "). It may need updating.", true);
+      var sealed = await seal(await derive(pin + ":" + share, JT.unb64(ksalt), 100000), new TextEncoder().encode(pass));
+      localStorage.setItem(PIN_KEY, JSON.stringify({ vsalt: vsalt, ksalt: ksalt, pass: sealed }));
+      $("pinNew").value = ""; $("pinPass").value = "";
+      msg("pinSetMsg", "PIN set. Next time this phone opens with the PIN.");
+    } catch (e) { msg("pinSetMsg", "Couldn't set the PIN. Check your internet and try again.", true); }
+  };
+  $("pinOff").onclick = function () { localStorage.removeItem(PIN_KEY); msg("pinSetMsg", "PIN turned off on this phone. Unlock with your password."); };
   $("unlockPass").onkeydown = function (e) { if (e.key === "Enter") unlock(); };
 
   function lock() {
@@ -3016,7 +3113,7 @@ var JT = (function () {
     ["dResult", "dUResult"].forEach(function (id) { show(id, false); });
     reports = []; ["pList", "alList", "bTodo"].forEach(function (id) { $(id).innerHTML = ""; });
     $("bList").innerHTML = ""; $("list").innerHTML = ""; $("oList").innerHTML = ""; $("oSummary").textContent = ""; show("shops", false);
-    if (vault) views("vLock");
+    if (vault) { views("vLock"); pinMode(!!localStorage.getItem("jobtrack-owner-pin") && !!regUrl()); }
   }
   $("lockBtn").onclick = lock;
   var hiddenAt = 0;
@@ -3153,16 +3250,24 @@ var JT = (function () {
     show("accts", true);
     var box = $("aList"); box.innerHTML = "";
     list.sort(function (a, b) { return (a.name || a.account).localeCompare(b.name || b.account); });
-    var devs = 0;
+    var devs = 0, now = Date.now(), trial = 0, paying = 0, ending = 0, fmt = function (t) { return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" }); };
     list.forEach(function (a) {
       var account = String(a.account || "").slice(0, 11), card = el("div", "dev");
       devs += (a.devices || []).length;
       card.appendChild(el("b", null, String(a.name || "No business name yet").slice(0, 60)));
-      card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + " · " + account + " · " + (a.devices || []).length + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
+      card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + " · " + account + " · " + (a.devices || []).length + (a.max ? " of " + a.max : "") + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
+      var p = a.plan || {}, left = (p.until || 0) - now, days = Math.ceil(left / DAY), isTrial = p.status === "trialing";
+      if (left > 0) { if (isTrial) trial++; else paying++; if (days <= 7) ending++; }
+      var chips = el("div");
+      chips.appendChild(el("span", "chip " + (!p.until || left <= 0 ? "due" : days <= 7 ? "warn" : "ok"), !p.status ? "No plan yet" : (isTrial ? "Free trial" : "Paid") + (left > 0 ? " · " + days + (days === 1 ? " day" : " days") + " left (to " + fmt(p.until - 1) + ")" : " · ended " + (p.until ? fmt(p.until - 1) : ""))));
+      var joined = Math.min.apply(null, (a.devices || []).map(function (d) { return d.joined || Infinity; }));
+      chips.appendChild(document.createTextNode(" " + (joined !== Infinity ? "Signed up " + fmt(joined) + " · " : "") + (a.emailChecked ? "Email checked" : "Email not checked")));
+      card.appendChild(chips);
       (a.devices || []).forEach(function (d) {
         var shop = String(d.shop || "").slice(0, 11), row = el("div"), owner = d.manager === true, holder = shop === account;
         row.appendChild(el("span", "chip " + (owner ? "ok" : ""), owner ? "Owner" : "Staff"));
-        row.appendChild(document.createTextNode(" " + (d.name ? String(d.name).slice(0, 30) + " · " : "") + shop + (d.lastSeen ? " · seen " + ago(d.lastSeen) : " · not seen")));
+        var st = { OK: "OK", GRACE: "in grace", LOCKED: "read-only", NO_CODE: "no code", OFF: "off" }[d.state];
+        row.appendChild(document.createTextNode(" " + (d.name ? String(d.name).slice(0, 30) + " · " : "") + shop + (d.version ? " · app " + String(d.version).slice(0, 20) : "") + (st ? " · " + st : "") + (d.lastSeen ? " · seen " + ago(d.lastSeen) : " · not seen")));
         if (!holder) {
           var role = el("button", "ghost small", owner ? "Make staff" : "Make owner");
           role.onclick = function () { acctChange("PUT", account, shop, owner ? "staff" : "owner"); };
@@ -3174,7 +3279,7 @@ var JT = (function () {
       });
       box.appendChild(card);
     });
-    $("aSummary").textContent = list.length ? list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + devs + " device" + (devs === 1 ? "" : "s") : "No shops have finished setup yet.";
+    $("aSummary").textContent = list.length ? list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + trial + " on free trial · " + paying + " paying · " + ending + " ending within 7 days · " + devs + " device" + (devs === 1 ? "" : "s") : "No shops have finished setup yet.";
   }
   async function acctChange(method, account, shop, role) {
     try {
@@ -3497,7 +3602,7 @@ var JT = (function () {
   function dev() { return S.devices.find(function (x) { return x.shop === current; }); }
   function openDevice(shop, month) {
     current = shop; var d = dev();
-    views("vDevice"); msg("devMsg", ""); msg("codeMsg", ""); msg("unlockMsg", "");
+    views("vDevice"); msg("devMsg", ""); msg("codeMsg", ""); msg("unlockMsg", ""); msg("resetMsg", "");
     $("dTitle").textContent = d.name || (d.found ? "New device (found online)" : "Unnamed device");
     $("dShop").textContent = d.shop + (d.appVersion ? " · app " + d.appVersion : "") + " · added " + new Date(d.addedAt).toLocaleDateString("en-GB");
     $("dName").value = d.name; $("dContact").value = d.contact; $("dNotes").value = d.notes;
@@ -3644,6 +3749,15 @@ var JT = (function () {
       $("dChal").value = chal.slice(0, 4) + "-" + chal.slice(4); $("dUCode").value = code; $("dUQr").src = qrData(code);
       show("dUResult", true); msg("unlockMsg", "Lock removal code for " + current + ". Scan or paste it on that SUNMI.");
     } catch (e) { msg("unlockMsg", e.message || "Couldn't make the code.", true); }
+  };
+  $("dReset").onclick = async function () {
+    if (!regUrl()) return msg("resetMsg", "Set the check-in service address in Settings first.", true);
+    if (!confirm("Make a passcode reset code for " + current + "? Only give it to the shop owner, after checking it's them.")) return;
+    try {
+      var res = await fetch(regUrl() + "/devices/" + current + "/passcode-reset", { method: "POST", headers: { authorization: await regAuth("passreset:" + current) } }), r = await res.json();
+      if (!res.ok) throw new Error(r.error === "not_on_account" ? "This device hasn't set up a shop account yet." : "Couldn't make the code (" + (r.error || res.status) + ").");
+      msg("resetMsg", "Reset code for " + current + ": " + r.code.slice(0, 3) + " " + r.code.slice(3) + ". Works once, for " + r.minutes + " minutes.");
+    } catch (e) { msg("resetMsg", e.message || "Couldn't reach the check-in service.", true); }
   };
   $("dUCopy").onclick = function () { navigator.clipboard.writeText($("dUCode").value).then(function () { msg("unlockMsg", "Copied."); }); };
 
