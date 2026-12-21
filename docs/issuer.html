@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-eGditVudY3YqqcNBPhp2F4xXrEftiE6SHcIxZnhXg/w='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-GK0Vud6f18ig8GNQk4iFDq1K7R9CUMIqStFLfegXEEI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -203,7 +203,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div class="stats"><div><b id="bsShops">0</b><small>shops</small></div><div><b id="bsPaying">0</b><small>paying</small></div><div><b id="bsMrr">£0</b><small>a month (est.)</small></div></div>
 <ul id="bsLines"></ul>
 <div class="bar"><button id="bsDl" class="ghost">Download for Logseq</button></div>
-<p><small>Made on this phone from the shop list below: plans, sign-up dates, business types and devices. Nothing new is collected and no shop's job or customer records are used, so this stays within the ICO fee exemption for accounts and forecasts.</small></p>
+<p><small>Made on this phone from the shop list below: plans, sign-up dates, business types, devices, postcode district, how they heard and cancel reason (the last three come from Stripe checkout and cancelling). Nothing new is collected and no shop's job or customer records are used, so this stays within the ICO fee exemption for accounts and forecasts.</small></p>
 </section>
 <section id="accts" class="hidden">
 <h2>Shops</h2>
@@ -3264,7 +3264,7 @@ var JT = (function () {
       var account = String(a.account || "").slice(0, 11), card = el("div", "dev");
       devs += (a.devices || []).length;
       card.appendChild(el("b", null, String(a.name || "No business name yet").slice(0, 60)));
-      card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + " · " + account + " · " + (a.devices || []).length + (a.max ? " of " + a.max : "") + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
+      card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + (a.area ? " · " + String(a.area).slice(0, 4) : "") + " · " + account + " · " + (a.devices || []).length + (a.max ? " of " + a.max : "") + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
       var p = a.plan || {}, left = (p.until || 0) - now, days = Math.ceil(left / DAY), isTrial = p.status === "trialing";
       if (left > 0) { if (isTrial) trial++; else paying++; if (days <= 7) ending++; }
       var chips = el("div");
@@ -3291,14 +3291,19 @@ var JT = (function () {
     $("aSummary").textContent = list.length ? list.length + " shop" + (list.length === 1 ? "" : "s") + " · " + trial + " on free trial · " + paying + " paying · " + ending + " ending within 7 days · " + devs + " device" + (devs === 1 ? "" : "s") : "No shops have finished setup yet.";
   }
   // Fee-free: built only from account and plan facts (ICO fee exemption (f)(iii) forecasts), never from shops' job or customer records.
+  var HEARD = { email: "Email from us", visit: "Shop visit", friend: "Another shop", search: "Online search", social: "Social media", other: "Something else" };
+  var CANCELS = { too_expensive: "Too expensive", missing_features: "Missing features", switched_service: "Switched app", unused: "Not using it", customer_service: "Support", too_complex: "Too hard to use", low_quality: "Quality", other: "Other" };
   var PRICE = 12; // £ a month, as on buy.html; signup-code first months (£10) are not taken off
   function businessStats(list, now) {
-    var paying = 0, trial = 0, ended = 0, none = 0, devs = 0, months = {}, types = {};
+    var paying = 0, trial = 0, ended = 0, none = 0, devs = 0, months = {}, types = {}, areas = {}, heard = {}, cancels = {};
+    var tally = function (o, k) { if (k) o[k] = (o[k] || 0) + 1; };
+    var top = function (o, names) { return Object.keys(o).sort(function (x, y) { return o[y] - o[x] || x.localeCompare(y); }).map(function (k) { return (names ? names[k] || k : k) + " " + o[k]; }).join(", ") || "none yet"; };
     list.forEach(function (a) {
       var p = a.plan || {}, live = (p.until || 0) > now, t = SHOP_TYPES[a.type] || "Type not set";
       if (!p.status) none++; else if (!live) ended++; else if (p.status === "trialing") trial++; else paying++;
       types[t] = types[t] || [0, 0]; types[t][0]++; if (live && p.status !== "trialing") types[t][1]++;
       devs += (a.devices || []).length;
+      tally(areas, a.area); tally(heard, a.heard); tally(cancels, p.cancelReason);
       var j = Math.min.apply(null, (a.devices || []).map(function (d) { return d.joined || Infinity; }));
       if (j !== Infinity) { var m = new Date(j).toISOString().slice(0, 7); months[m] = (months[m] || 0) + 1; }
     });
@@ -3310,6 +3315,9 @@ var JT = (function () {
       "Sign-ups by month: " + (Object.keys(months).sort().reverse().slice(0, 6).map(function (m) { return mon(m) + " " + months[m]; }).join(", ") || "none yet"),
       "By business type: " + Object.keys(types).sort().map(function (t) { return t + " " + types[t][0] + " (" + types[t][1] + " paying)"; }).join(", "),
       "Devices: " + devs + (list.length ? " (" + (devs / list.length).toFixed(1) + " a shop)" : ""),
+      "By area: " + top(areas),
+      "How they heard: " + top(heard, HEARD),
+      "Cancel reasons: " + top(cancels, CANCELS),
     ];
     return { paying: paying, mrr: paying * PRICE, lines: lines };
   }
