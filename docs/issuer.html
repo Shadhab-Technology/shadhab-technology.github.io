@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-aeNljs/BgONxgqGt8E/1J44WQPW6gFxNCSf1+SylzNs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-7wv3KdzypiINcMrg7ipahPwQsmwK2/7Qp3k9CtuKejI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3078,6 +3078,8 @@ var JT = (function () {
     var res = await fetch(regUrl() + "/owner/pin", { method: "POST", headers: Object.assign({ "content-type": "text/plain" }, auth ? { authorization: auth } : {}), body: JSON.stringify(body) });
     var r = await res.json().catch(function () { return {}; }); r.status = res.status; return r;
   }
+  // Proves the try comes from this phone, so a stranger's guesses can't lock the PIN (ownerpin.js).
+  function pinDevice(p) { return sha("jobtrack-pin-device:" + p.vsalt); }
   function pinMode(on) { show("pinBox", on); show("passBox", !on); show("pinLocked", false); msg("pinMsg", ""); }
   async function pinOpen(op) {
     var p = JSON.parse(localStorage.getItem(PIN_KEY) || "null"), pin = $("unlockPin").value;
@@ -3085,8 +3087,8 @@ var JT = (function () {
     if (!/^[0-9]{6}$/.test(pin)) return msg("pinMsg", "Type your 6-digit PIN.", true);
     msg("pinMsg", "Checking…"); $("pinUnlock").disabled = true;
     try {
-      var v = await pinVerifier(pin, p.vsalt), r;
-      try { r = await pinPost(op === "code" ? { op: "code", v: v, code: $("pinCode").value.trim() } : { op: "open", v: v }); }
+      var v = await pinVerifier(pin, p.vsalt), d = await pinDevice(p), r;
+      try { r = await pinPost(op === "code" ? { op: "code", d: d, v: v, code: $("pinCode").value.trim() } : { op: "open", d: d, v: v }); }
       catch (e) { return msg("pinMsg", "Can't reach your check-in service. Use your password instead.", true); }
       if (r.status === 423) { show("pinLocked", true); $("unlockPin").value = ""; return msg("pinMsg", "Locked after 3 wrong PINs.", true); }
       if (r.error === "wrong_pin") { $("unlockPin").value = ""; return msg("pinMsg", "Wrong PIN." + (r.left ? " " + r.left + (r.left === 1 ? " try" : " tries") + " left before it locks." : ""), true); }
@@ -3105,7 +3107,7 @@ var JT = (function () {
   $("unlockPin").onkeydown = function (e) { if (e.key === "Enter") $("pinUnlock").click(); };
   $("pinMail").onclick = async function () {
     try {
-      var r = await pinPost({ op: "mail" });
+      var r = await pinPost({ op: "mail", d: await pinDevice(JSON.parse(localStorage.getItem(PIN_KEY))) });
       msg("pinMsg", r.status === 200 ? "Code sent to your JobTrack Gmail and Outlook. Type it above with your PIN." : r.error === "wait" ? "Wait a minute before asking for another code." : r.error === "too_many" ? "Too many codes today. Use your password, or try tomorrow." : r.error === "not_locked" ? "It isn't locked. Type your PIN." : "Couldn't send the code (" + (r.error || r.status) + ").", r.status !== 200);
     } catch (e) { msg("pinMsg", "Can't reach your check-in service.", true); }
   };
@@ -3119,7 +3121,7 @@ var JT = (function () {
       try { await unseal(await derive(pass, JT.unb64(vault.salt), vault.iterations), vault.key); } catch (e) { return msg("pinSetMsg", "Wrong password.", true); }
       var vsalt = JT.b64(crypto.getRandomValues(new Uint8Array(16))), ksalt = JT.b64(crypto.getRandomValues(new Uint8Array(16)));
       var share = hex(crypto.getRandomValues(new Uint8Array(32))), vh = await sha(await pinVerifier(pin, vsalt));
-      var r = await pinPost({ op: "set", vh: vh, share: share }, await regAuth("pinset:" + vh + ":" + await sha(share)));
+      var r = await pinPost({ op: "set", d: await pinDevice({ vsalt: vsalt }), vh: vh, share: share }, await regAuth("pinset:" + vh + ":" + await sha(share)));
       if (r.status !== 200) return msg("pinSetMsg", "Your check-in service refused (" + (r.error || r.status) + "). It may need updating.", true);
       var sealed = await seal(await derive(pin + ":" + share, JT.unb64(ksalt), 100000), new TextEncoder().encode(pass));
       localStorage.setItem(PIN_KEY, JSON.stringify({ vsalt: vsalt, ksalt: ksalt, pass: sealed }));
