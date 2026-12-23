@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-f2wAgbw5re7h0CNSVYJTvPdWmXrL3sa78X4zGxTrvgY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-aeNljs/BgONxgqGt8E/1J44WQPW6gFxNCSf1+SylzNs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -403,7 +403,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <label for="regUrl">Check-in address</label>
 <input id="regUrl" placeholder="https://jobtrack-registry.yourname.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
 <button id="saveReg" class="ghost">Save address</button>
-<p><small><b>Phone alerts.</b> Problem reports, devices going read-only or tampered with, new devices and an 8am daily brief can pop up on this phone through the free ntfy app. Install ntfy, subscribe to a long random topic name only you know, then on the Mac run <code>npx wrangler secret put NTFY_TOPIC</code> in <code>worker/registry</code> and paste the same name. Alerts never include what a shop wrote.</small></p>
+<p><small><b>Phone alerts.</b> Problem reports, devices going read-only or tampered with, new devices and an 8am daily brief can pop up on this phone through the free ntfy app. Install ntfy, subscribe to a long random topic name only you know, then on the Mac run <code>npx wrangler secret put NTFY_TOPIC</code> in <code>worker/registry</code> and paste the same name. Alerts only say to open this app: ntfy can read them, so they never name a shop or say what happened.</small></p>
 </section>
 <section>
 <h2>Public key</h2>
@@ -3202,6 +3202,12 @@ var JT = (function () {
       var res = await fetch(url + "/accounts", { headers: { authorization: await regAuth("accounts") }, cache: "no-store" });
       if (!res.ok) throw new Error();
       var accts = (await res.json()).accounts || [];
+      // Business name and type, district and "how heard" arrive sealed: only this phone's key opens them.
+      var openFacts = function (sealed) { return sealed ? JT.openReport(S.opener, sealed).then(JSON.parse).catch(function () { return {}; }) : Promise.resolve({}); };
+      for (var i = 0; i < accts.length; i++) {
+        var p = await openFacts(accts[i].profile), f = await openFacts(accts[i].facts);
+        accts[i].name = p.name || ""; accts[i].type = p.type || ""; accts[i].area = f.area || ""; accts[i].heard = f.heard || "";
+      }
       renderAccounts(accts); renderStats(accts);
     } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
   }
