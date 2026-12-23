@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-U8+tzlf1Layqzw3BAT7NGzgsuEWhDwkVcI0ZQWBmKQs=' 'sha256-GK0Vud6f18ig8GNQk4iFDq1K7R9CUMIqStFLfegXEEI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-f2wAgbw5re7h0CNSVYJTvPdWmXrL3sa78X4zGxTrvgY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -173,6 +173,14 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <button id="moveOpen">Move to the JobTrack owner page</button>
 <button id="moveCopy" class="ghost">Copy the move code instead</button>
 <p id="moveMsg" class="msg"></p>
+</section>
+<section id="noteBox">
+<h2>Message Claude</h2>
+<p><small>Signed with this phone's key, so Claude knows it's really you. Kept 30 days. Don't put passwords or shop details here.</small></p>
+<label for="noteText">Your message</label>
+<textarea id="noteText" rows="3" maxlength="2000"></textarea>
+<div class="bar"><button id="noteSend">Send to Claude</button></div>
+<p id="noteMsg" class="msg" aria-live="polite"></p>
 </section>
 </div>
 <div data-pane="problems">
@@ -2757,6 +2765,16 @@ var JT = (function () {
   }
   async function generate() { return crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); }
   async function importPrivate(pkcs8, extractable) { return crypto.subtle.importKey("pkcs8", pkcs8, { name: "ECDSA", namedCurve: "P-256" }, extractable, ["sign"]); }
+  // The same key opens problem reports the apps sealed to its public half (site/shop/lib/seal.js has the format).
+  async function importOpener(pkcs8) { return crypto.subtle.importKey("pkcs8", pkcs8, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]); }
+  async function openReport(opener, sealed) {
+    var all = unb64(sealed), info = new TextEncoder().encode("jobtrack-report-v1");
+    var eph = await crypto.subtle.importKey("spki", all.slice(0, 91), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    var shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: eph }, opener, 256));
+    var buf = new Uint8Array(shared.length + info.length); buf.set(shared); buf.set(info, shared.length);
+    var key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", buf), "AES-GCM", false, ["decrypt"]);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(91, 103) }, key, all.slice(103)));
+  }
   async function wrapKey(pkcs8, password) {
     var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
@@ -2790,7 +2808,7 @@ var JT = (function () {
     var raw = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, body));
     return b64url(body) + "." + b64url(rawToDer(raw));
   }
-  return { normaliseChallenge: normaliseChallenge, signUnlock: signUnlock, b64: b64, unb64: unb64, normaliseShopId: normaliseShopId, monthEnd: monthEnd, sign: sign, generate: generate, importPrivate: importPrivate, wrapKey: wrapKey, unwrapKey: unwrapKey, publicFromPrivate: publicFromPrivate };
+  return { normaliseChallenge: normaliseChallenge, signUnlock: signUnlock, b64: b64, unb64: unb64, normaliseShopId: normaliseShopId, monthEnd: monthEnd, sign: sign, generate: generate, importPrivate: importPrivate, importOpener: importOpener, openReport: openReport, wrapKey: wrapKey, unwrapKey: unwrapKey, publicFromPrivate: publicFromPrivate };
 })();
 </script>
 <script>
@@ -2874,7 +2892,7 @@ var JT = (function () {
     });
     var pub = JT.b64(await JT.publicFromPrivate(pkcs8));
     vault = { format: "jobtrack-owner-vault", version: 1, salt: JT.b64(salt), iterations: ITER, pub: pub, key: await seal(aes, pkcs8) };
-    S = { aes: aes, priv: await JT.importPrivate(pkcs8, false), devices: devices };
+    S = { aes: aes, priv: await JT.importPrivate(pkcs8, false), opener: await JT.importOpener(pkcs8), devices: devices };
     pkcs8.fill(0);
     await save();
     await store("readwrite", function (s) { return s.delete("main"); });
@@ -3028,7 +3046,7 @@ var JT = (function () {
         if (fails >= 5) localStorage.setItem("jobtrack-owner-wait", Date.now() + 30000 * Math.pow(2, Math.min(fails - 5, 8)));
         return msg("lockMsg", "Wrong password.", true);
       }
-      var priv = await JT.importPrivate(pkcs8, false);
+      var priv = await JT.importPrivate(pkcs8, false), opener = await JT.importOpener(pkcs8);
       if (moving) {
         if (JT.b64(await JT.publicFromPrivate(pkcs8)) !== vault.pub) { pkcs8.fill(0); throw new Error("That move code doesn't match its own key, so nothing was saved."); }
         await unseal(aes, vault.devices); // must open too, before anything is kept
@@ -3038,7 +3056,7 @@ var JT = (function () {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
       }
       pkcs8.fill(0);
-      S = { aes: aes, priv: priv, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [] };
+      S = { aes: aes, priv: priv, opener: opener, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [] };
       localStorage.removeItem("jobtrack-owner-fails"); localStorage.removeItem("jobtrack-owner-wait");
       $("unlockPass").value = ""; msg("lockMsg", "");
       afterUnlock();
@@ -3162,6 +3180,20 @@ var JT = (function () {
       msg("homeMsg", online.length + " device" + (online.length === 1 ? "" : "s") + " checked in" + (found ? ", " + found + " new added to your list." : "."));
     } catch (e) { if (S) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
+  // ---- notes to Claude: the owner key signs a hash of the text, so the Worker only keeps messages really from this phone
+  $("noteSend").onclick = async function () {
+    var text = $("noteText").value, url = regUrl();
+    if (!text.trim()) return msg("noteMsg", "Type a message first.", true);
+    if (!url || !S) return msg("noteMsg", "Set up the check-in service first.", true);
+    $("noteSend").disabled = $("noteText").disabled = true; // locked while sending, so nothing typed meanwhile is cleared
+    try {
+      var h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      var res = await fetch(url + "/owner/note", { method: "POST", body: text, headers: { authorization: await regAuth("note:" + h) } });
+      if (!res.ok) throw new Error();
+      $("noteText").value = ""; msg("noteMsg", "Sent. Claude will see it next time it checks.");
+    } catch (e) { msg("noteMsg", "Couldn't send. Check your connection and try again.", true); }
+    $("noteSend").disabled = $("noteText").disabled = false;
+  };
   // ---- shops: each account by business name, its devices and who manages them (owner) or not (staff)
   var SHOP_TYPES = { tailor: "Tailor or alterations", dry_cleaner: "Dry cleaner", shoe_keys: "Shoe repair and keys", phone_repair: "Phone or computer repair", plumbing: "Plumbing or heating", other: "Other business" };
   async function refreshAccounts() {
@@ -3181,6 +3213,9 @@ var JT = (function () {
       var res = await fetch(url + "/reports", { headers: { authorization: await regAuth("reports") }, cache: "no-store" });
       if (!res.ok) throw new Error();
       reports = ((await res.json()).reports || []).filter(function (r) { return r && /^\d{10,16}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(r.id); });
+      for (var i = 0; i < reports.length; i++) {
+        if (reports[i].sealed) reports[i].text = await JT.openReport(S.opener, reports[i].sealed).catch(function () { return "(Couldn't unlock this report with this phone's key.)"; });
+      }
       reports.sort(function (a, b) { return b.at - a.at; });
       msg("pMsg", "");
     } catch (e) { msg("pMsg", "Couldn't load problem reports.", true); }
