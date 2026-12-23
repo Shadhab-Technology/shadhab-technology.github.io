@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-7wv3KdzypiINcMrg7ipahPwQsmwK2/7Qp3k9CtuKejI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-tncsydQ2Oyo9AjQwPMgTEE37JDY0ibbjXSfsEjFUytk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3147,8 +3147,21 @@ var JT = (function () {
   var hiddenAt = 0;
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) hiddenAt = Date.now();
-    else if (S && Date.now() - hiddenAt > AUTO_LOCK_MS) lock();
+    else { if (S && Date.now() - hiddenAt > AUTO_LOCK_MS) lock(); checkUpdate(); }
   });
+  // A Home Screen app resumes from memory and never reloads itself, so look for a newer published page whenever it comes
+  // back, and reload only while locked with nothing typed (data and PIN live in IndexedDB/localStorage and survive a reload).
+  async function checkUpdate() {
+    if (S || pendingAdd || pendingMove || moving || !navigator.onLine) return;
+    if ([].some.call(document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea"), function (i) { return i.value; })) return;
+    try {
+      var lm = (await fetch(location.pathname, { method: "HEAD", cache: "no-store" })).headers.get("last-modified");
+      if (!lm || !(Date.parse(lm) > Date.parse(document.lastModified) + 1000) || sessionStorage.getItem("jt-reloaded") === lm) return;
+      sessionStorage.setItem("jt-reloaded", lm); // one try per published version, so a stale cache can't cause a reload loop
+      await fetch(location.pathname, { cache: "reload" }); // refresh the browser's copy so the reload gets the new page
+      location.reload();
+    } catch (e) { /* offline: try again next time */ }
+  }
   var idle;
   function poke() { clearTimeout(idle); idle = setTimeout(function () { if (S) lock(); }, AUTO_LOCK_MS); }
   ["click", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, poke, { passive: true }); });
@@ -4029,7 +4042,7 @@ var JT = (function () {
     vault = null; S = null; lock(); show("legacyNote", false); views("vSetup"); msg("setupMsg", "Removed from this phone.");
   };
 
-  load();
+  load().then(checkUpdate);
 })();
 </script>
 </body>

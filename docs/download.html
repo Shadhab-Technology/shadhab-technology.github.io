@@ -20,6 +20,7 @@ h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:
 h2{font-size:1.15rem;margin:2rem 0 .5rem}
 p,li{color:var(--muted)}strong{color:var(--ink)}a{color:var(--accent)}
 mark{background:rgba(240,164,140,.2);color:var(--ink);padding:0 .2em;border-radius:3px}
+.draft{border:1px solid var(--line);border-left:3px solid var(--accent);padding:1rem 1.25rem;border-radius:8px;margin-bottom:2rem;color:var(--muted)}
 table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem}th,td{text-align:left;vertical-align:top;padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line)}th{color:var(--ink);font-weight:600;width:38%}td{color:var(--muted)}
 .hash{word-break:break-all;font-size:.85rem}
 .btn{display:inline-block;background:var(--accent);color:#1a0d08;font-weight:700;text-decoration:none;padding:.8rem 1.2rem;border-radius:999px}
@@ -31,39 +32,30 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
 <h1>Download JobTrack</h1>
-<p>JobTrack is free to download from this site. It is not on Google Play. It runs on Android 7.0 or newer phones, tablets and SUNMI counter devices. An internet connection is needed for the first device check.</p>
+<p>JobTrack is free to download from this site. It is not on Google Play. It runs on Android 7.0 or newer phones, tablets and SUNMI counter devices.</p>
 <p><a class="btn" href="https://github.com/Shadhab-Technology/shadhab-technology.github.io/releases/latest/download/jobtrack-release.apk">Download JobTrack (APK)</a></p>
 
 <h2>Install it on the Android device</h2>
 <p><strong>Your phone will show a warning. That's normal.</strong> Android warns about every app that doesn't come from the Google Play Store. You might see words like <em>"For your security, your phone is not allowed to install unknown apps from this source"</em> or <em>"Unsafe app blocked"</em> or <em>"App scanning recommended"</em>. The steps below say what to tap. If you see anything else, stop and email us.</p>
 <ol>
-<li>Before updating an existing install, save a verified, password-encrypted backup to USB or a password-protected portable backup. Keep its password somewhere separate.</li>
+<li>Before updating an existing install, save an encrypted backup in JobTrack: <strong>Settings → Backup and recovery</strong>. Keep its password somewhere separate.</li>
 <li>On the Android device, open this page in Chrome (or the browser you use) and tap <strong>Download JobTrack (APK)</strong>.</li>
 <li>When the download finishes, tap the file. If Android says your browser isn't allowed to install apps, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, then go back. On Android 7, turn on <strong>Settings → Security → Unknown sources</strong> instead.</li>
 <li>Tap <strong>Install</strong>, then <strong>Open</strong>. Google Play Protect may ask you to confirm an app it hasn't scanned before. Tap <strong>Install anyway</strong> (or <strong>More details → Install anyway</strong>).</li>
 <li>When it's installed, turn <strong>Allow from this source</strong> off again for your browser.</li>
-<li>Open JobTrack with the device connected to the internet. It checks that the device is genuine and unmodified, then guides you through setting up access for your shop.</li>
 </ol>
-<h2>Start your subscription and activate</h2>
-<p>One shop account covers up to five devices, including the first. The first device is the account manager; use <strong>Settings → My devices</strong> to add or remove devices or grant another device manager permission.</p>
-<p>Start secure subscription checkout in JobTrack; Stripe collects the billing email and payment method. A first eligible account gets one 30-day trial, then £12 per month unless cancelled before the trial ends. A valid signup discount may reduce only the first paid month to £10.</p>
-<p>After successful checkout, an access code appears on the secure return screen and is bound to the device; it is not sent by email. The device may activate automatically at check-in. If it has not, copy the on-screen code into JobTrack and check again while online. The app receives signed licence renewals during regular check-ins.</p>
 <h2>Updating</h2>
 <ul>
 <li>Install the new file over the old one. Your jobs stay on the device.</li>
-<li><strong>Updating from 1.1.4 or earlier:</strong> 1.2 gives the device a new Shop ID, so its old access code no longer matches. The app keeps your jobs readable, and jobs already marked Ready can still be collected. To continue using the device, complete the 1.2 in-app subscription and activation flow; the new device-bound code is shown on screen, not emailed.</li>
-<li>After installing an update, open JobTrack online and let it check in for its signed licence renewal before starting new work. Your existing jobs stay on the device.</li>
 <li><strong>Never uninstall JobTrack to fix an update problem.</strong> Uninstalling deletes every job on that device. If Android says the update conflicts with the existing app, stop and email us.</li>
 </ul>
-<h2>Manage shop devices</h2>
-<p>A manager can add or remove devices and grant or revoke manager permission in <strong>Settings → My devices</strong>. A shop account can have up to five devices, including the first one. Removing a device makes it read-only when it next checks in; its jobs remain on that device, and jobs already marked Ready can still be collected. If it stays offline, its current licence and grace may last up to 14 days after removal. Its place is held for 14 days.</p>
 <h2>For advanced users: check the file</h2>
 <h3>This release</h3>
 <table>
-<tr><th>Version</th><td><!--release:version-->1.5.0 (build 15)<!--/release:version--></td></tr>
-<tr><th>File</th><td><code>jobtrack-release.apk</code>, <!--release:size-->10.0 MB<!--/release:size--></td></tr>
-<tr><th>Released</th><td><!--release:date-->23 December 2026<!--/release:date--></td></tr>
-<tr><th>SHA-256 of the file</th><td><code class="hash"><!--release:sha256-->3e744ae2f416a9810320dcb0ef88a3d10521feabb42c4c42217fb7f5a53ea583<!--/release:sha256--></code></td></tr>
+<tr><th>Version</th><td><!--release:version-->1.1.4 (build 6)<!--/release:version--></td></tr>
+<tr><th>File</th><td><code>jobtrack-release.apk</code>, <!--release:size-->10.2 MB<!--/release:size--></td></tr>
+<tr><th>Released</th><td><!--release:date-->11 December 2026<!--/release:date--></td></tr>
+<tr><th>SHA-256 of the file</th><td><code class="hash"><!--release:sha256-->c5aabacd71e5fd74c6db8429adeaedafa8acd865db8bcae6984ef1992b152e42<!--/release:sha256--></code></td></tr>
 <tr><th>Signing certificate SHA-256</th><td><code class="hash"><!--release:signer-->a7023fd9616c193f3e194d2e7d12fd5f5fac8c38d22e061d70af24dd47fbc1b9<!--/release:signer--></code></td></tr>
 </table>
 <p>Every JobTrack release is signed with the same Shadhab Technology key. If the signing certificate above ever changes, do not install the file: email us first.</p>
@@ -75,9 +67,10 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 </ul>
 <p>The release page also has a matching <code>jobtrack-release.apk.sha256</code> file. If the numbers differ, delete the file and don't install it.</p>
 <h2>Help</h2>
+<p>Setup steps, access codes, backups and fixes for common problems are in <a href="help.html">Help and FAQs</a>.</p>
 <p>Email <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>. Please use made-up examples, not real customer details, when you describe a problem.</p>
 <p>By installing JobTrack you agree to the <a href="terms.html">terms</a>. Read the <a href="privacy.html">privacy policy</a> to see how data is handled.</p>
 </main>
-<footer><div class="wrap">&copy; 2026 Shadhab Technology · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a> · <a href="legal.html" rel="nofollow" style="font-size:.6rem;opacity:.6;white-space:nowrap">Business details</a></div></footer>
+<footer><div class="wrap">&copy; 2026 Shadhab Technology · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a> · <a href="help.html">Help</a> · <a href="legal.html" rel="nofollow" style="font-size:.6rem;opacity:.6;white-space:nowrap">Business details</a></div></footer>
 </body>
 </html>
