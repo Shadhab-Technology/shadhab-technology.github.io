@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-tncsydQ2Oyo9AjQwPMgTEE37JDY0ibbjXSfsEjFUytk='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-GMelVIiBNB68chzz8NWgMpX1ke/nPmAaZQWwiqGP4Ew='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -288,6 +288,15 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <label><input id="dPaid" type="checkbox">Paid for <span id="dPaidMonth"></span></label>
 <h2 style="margin-top:1rem">Codes made</h2>
 <ul id="dHist" class="hist"></ul>
+</section>
+<section>
+<h2>Passcodes on this device</h2>
+<p id="dCodes"><small>Not reported yet. Devices report which passcodes are set when they next connect.</small></p>
+<p><small>JobTrack never sends or stores the passcodes themselves: each is stored on the device only as a salted hash, locked with the device's own key, so nobody (you included) can read one. A reset removes that passcode the next time the device connects (within 7 days); the next person to open it then chooses a new one, so only reset when you've checked it's the shop asking. Jobs and customers stay.</small></p>
+<label for="dResetRole">Passcode to reset</label>
+<select id="dResetRole"><option value="DEV">Main passcode (Android)</option><option value="OWNER" selected>Owner passcode</option><option value="STAFF">Staff passcode</option></select>
+<button id="dRemote" class="ghost">Reset this passcode remotely</button>
+<p id="remoteMsg" class="msg"></p>
 </section>
 <section>
 <h2>Reset the owner passcode</h2>
@@ -3188,7 +3197,8 @@ var JT = (function () {
         var shop; try { shop = JT.normaliseShopId(o.shop); } catch (e) { return; }
         var d = S.devices.find(function (x) { return x.shop === shop; });
         if (!d) { d = newDevice(shop, "", ""); d.found = true; S.devices.push(d); found++; }
-        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [], account: String(o.account || "").slice(0, 11), removed: o.removed === true };
+        d.online = { version: String(o.version || "").slice(0, 20), state: String(o.state || ""), until: +o.until || 0, lastSeen: +o.lastSeen || 0, firstSeen: +o.firstSeen || 0, hw: o.hw === true, approved: o.approved === true, refused: String(o.refused || "").slice(0, 30), env: Array.isArray(o.env) ? o.env.map(String).slice(0, 8) : [], account: String(o.account || "").slice(0, 11), removed: o.removed === true,
+          codes: o.codes && typeof o.codes === "object" ? { DEV: o.codes.DEV, OWNER: o.codes.OWNER, STAFF: o.codes.STAFF, locked: o.codes.locked === true } : null };
         if (d.online.version) d.appVersion = d.online.version;
       });
       await save(); await refreshReports(); renderHome(); refreshAccounts();
@@ -3725,6 +3735,9 @@ var JT = (function () {
     var d = dev(), month = $("dMonth").value || ukMonth(0);
     show("temporaryPass", !d.online || (!d.online.removed && (!d.online.account || d.online.account === d.shop)));
     var chips = $("dChips"); chips.innerHTML = "";
+    var cs = (d.online || {}).codes, names = { DEV: "Main", OWNER: "Owner", STAFF: "Staff" };
+    $("dCodes").textContent = cs ? Object.keys(names).filter(function (r) { return typeof cs[r] === "boolean"; }).map(function (r) { return names[r] + ": " + (cs[r] ? "set" : "not set"); }).join(" · ") + (cs.locked ? " · locked after wrong tries" : "") : "Not reported yet. Devices report which passcodes are set when they next connect.";
+    msg("remoteMsg", "");
     var rm = remaining(d); chips.appendChild(el("span", "chip " + rm.cls, rm.label)); var st = deviceState(d, ukMonth(0)); chips.appendChild(el("span", "chip " + st.cls, st.label)); onlineChips(d, chips);
     $("dPaidMonth").textContent = monthName(month);
     $("dPaid").checked = !!d.paid[month];
@@ -3860,6 +3873,20 @@ var JT = (function () {
       $("dChal").value = chal.slice(0, 4) + "-" + chal.slice(4); $("dUCode").value = code; $("dUQr").src = qrData(code);
       show("dUResult", true); msg("unlockMsg", "Lock removal code for " + current + ". Scan or paste it on that SUNMI.");
     } catch (e) { msg("unlockMsg", e.message || "Couldn't make the code.", true); }
+  };
+  // Remote reset. RESET_CONFIRMS: how many times you confirm before it's sent (Shadhab asked for "the second time").
+  var RESET_CONFIRMS = 2;
+  $("dRemote").onclick = async function () {
+    if (!regUrl()) return msg("remoteMsg", "Set the check-in service address in Settings first.", true);
+    var role = $("dResetRole").value, label = $("dResetRole").selectedOptions[0].textContent.toLowerCase();
+    for (var i = 1; i <= RESET_CONFIRMS; i++) {
+      if (!confirm(i === 1 ? "Reset the " + label + " on " + current + "? It's removed next time the device connects, and whoever opens it then sets a new one." : "Confirm again (" + i + " of " + RESET_CONFIRMS + "): reset the " + label + " on " + current + "?")) return msg("remoteMsg", "Not sent.");
+    }
+    try {
+      var res = await fetch(regUrl() + "/devices/" + current + "/passcode-reset?role=" + role, { method: "PUT", headers: { authorization: await regAuth("preset:" + current + ":" + role) } }), r = await res.json();
+      if (!res.ok) throw new Error("Couldn't send the reset (" + (r.error || res.status) + ").");
+      msg("remoteMsg", "Reset sent. The " + label + " goes the next time " + current + " connects (it waits up to " + r.days + " days).");
+    } catch (e) { msg("remoteMsg", e.message || "Couldn't reach the check-in service.", true); }
   };
   $("dReset").onclick = async function () {
     if (!regUrl()) return msg("resetMsg", "Set the check-in service address in Settings first.", true);
