@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
 <h1>JobTrack terms</h1>
-<p><strong>Last updated:</strong> 23 December 2026 · Version terms-2026-12-23</p>
+<p><strong>Last updated:</strong> 25 December 2026 · Version terms-2026-12-25</p>
 <div class="sum">
 <p><strong>The key points, in plain words</strong></p>
 <ul>
@@ -60,11 +60,11 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <p class="in">In short: £12 a month after a free trial, paid through Stripe, renewing each month until you cancel.</p>
 <ul>
 <li>A JobTrack plan covers one shop and up to five registered devices on its account.</li>
-<li>New shops can get 30 days free. You don't need a card to start. There is one free trial per shop, per email address and per payment card.</li>
+<li>New shops can get 30 days free. To start the free trial you give a card on Stripe's checkout page; nothing is charged until the trial ends. (Shops given an access code by us don't need a card.) There is one free trial per shop, per email address and per payment card.</li>
 <li>After the trial, the plan costs <strong>£12 a month</strong>, or £10 a month under the card payments deal in section 2a. We are not VAT registered, so no VAT is added.</li>
 <li>A valid signup discount code reduces the first paid month to £10. The price returns to the normal price after that; the code does not change the length of the free trial.</li>
-<li>When you choose to pay, payment is taken by Stripe, our payment provider, using the card you give on Stripe's checkout page. Your plan then renews automatically every month until you cancel.</li>
-<li>If you gave a card during your free trial, cancel before the trial ends to avoid the first charge. If you didn't, nothing is charged unless you choose to pay. If you cancel later, your plan stops at the end of the month you have paid for. <strong>We do not give refunds for part-months or unused time</strong>, unless the law requires it.</li>
+<li>Payment is taken by Stripe, our payment provider, using the card you give on Stripe's checkout page. Your plan then renews automatically every month until you cancel.</li>
+<li>Cancel before the trial ends to avoid the first charge. If you cancel later, your plan stops at the end of the month you have paid for. <strong>We do not give refunds for part-months or unused time</strong>, unless the law requires it.</li>
 <li>If a payment fails, we may limit JobTrack to view-only, or stop your access, until it is paid. Your records stay on your device, and we will give you a chance to back them up.</li>
 <li>Hardware, paper, printers, internet, phone bills and card fees are not included.</li>
 <li>We may change our prices by giving you at least 30 days' notice before your next renewal. If you don't want the new price, you can cancel before it starts.</li>
@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <h2>4. Your records and backups</h2>
 <p class="in">In short: your records are yours, kept on your device. Back them up. If they are lost, we can't get them back.</p>
 <ul>
-<li>Your records belong to you. They are stored, encrypted, on your devices and, if you set one up, on a sync server <strong>you run and control</strong>. We don't host your job or customer records.</li>
+<li>Your records belong to you. They are stored, encrypted, on your devices and, if you set one up, on a sync server <strong>you run and control</strong>. We don't keep your job or customer records. If you turn on job sharing between your phones, records can pass through our service on their way, locked with a key only your phones have, so we can't read them and we don't keep them.</li>
 <li><strong>You are responsible for backups.</strong> Use JobTrack's encrypted backup regularly and keep a copy somewhere you control. Keep the backup password safe: we don't have it and can't open a backup without it.</li>
 <li>Devices can break, be lost or be reset. <strong>We can't recover records from your device, and we are not responsible for records lost from any device, backup or server.</strong></li>
 </ul>
@@ -108,6 +108,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <p><strong>What Shop Data we handle.</strong> Most Shop Data stays on your devices. We handle a small amount for you only where a feature needs it:</p>
 <ul>
 <li>Card payments by QR: for each payment, the job reference and internal job ID, amount, payment link, status, times, Stripe's payment reference and which of your devices recorded it, so the job can be marked as paid. We never receive your customers' card details. Stripe's messages to us about a payment may include the name or email your customer typed on Stripe's page; we don't keep them.</li>
+<li>Job sharing between your phones: job and customer records your phones send each other through our service, locked so we can't read them and not kept, and short connection messages (such as each phone's Shop ID and a temporary network address) that help the phones find each other.</li>
 <li>Device names you enter (which may include staff names), and problem reports you choose to send us.</li>
 <li>Anything else you ask us in writing to handle for you.</li>
 </ul>
@@ -117,14 +118,14 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <li>We process Shop Data only on your documented instructions (these terms, the features you choose to use, and what you ask for in writing), and only to provide JobTrack to you. We won't use it for our own purposes, sell it or share it, except with sub-processors under these terms or where the law requires (and then we'll tell you first unless the law forbids it). This includes any transfer of Shop Data outside the UK. If we think an instruction breaks data protection law, we will tell you immediately.</li>
 <li>Anyone we allow to access Shop Data is bound to keep it confidential.</li>
 <li>We keep Shop Data secure with appropriate technical and organisational measures, as required by Article 32 of the UK GDPR.</li>
-<li>You agree that we can use these sub-processors: <strong>Cloudflare</strong> (which hosts our device, licence and payment service) and <strong>Google</strong> (Gmail, if you send Shop Data to us by email). Stripe processes card payments under its own agreement with you. We will tell you before adding or changing a sub-processor so you can object, and we'll put the same data protection terms on them. We remain responsible to you for what our sub-processors do with Shop Data. If you object and we can't agree a solution, either of us can end this agreement.</li>
+<li>You agree that we can use these sub-processors: <strong>Cloudflare</strong> (which hosts our device, licence and payment service, and passes on locked records for job sharing) and <strong>Google</strong> (Gmail, if you send Shop Data to us by email). If you choose WhatsApp for support, anything you send there is also handled by <strong>WhatsApp (Meta)</strong>. GitHub hosts receipt pages but does not receive the receipt details. Stripe processes card payments under its own agreement with you. We will tell you before adding or changing a sub-processor so you can object, and we'll put the same data protection terms on them. We remain responsible to you for what our sub-processors do with Shop Data. If you object and we can't agree a solution, either of us can end this agreement.</li>
 <li>Some sub-processors may handle data outside the UK. Where they do, we rely on the transfer safeguards the law requires.</li>
 <li>We help you answer your customers' requests to exercise their rights, and help you meet your duties on security, breach reporting and impact assessments, as far as we reasonably can given what we hold.</li>
 <li>We tell you without undue delay after becoming aware of a breach affecting Shop Data.</li>
 <li>When you stop using JobTrack, we delete or return Shop Data we hold (including copies), as you choose. We do this within 90 days of you asking, and in any case within 12 months, unless the law requires us to keep it.</li>
 <li>We give you the information you need to show we meet Article 28 of the UK GDPR, and allow for and contribute to reasonable audits and inspections by you or your auditor, on reasonable notice and at your own cost.</li>
 </ul>
-<p><strong>Details of the processing.</strong> Subject matter and purpose: providing JobTrack to you. Duration: while you use JobTrack, plus the time needed to delete or return data. Nature: storing and sending the data listed above. Types of data: job references and IDs, payment amounts, links, status and references, device names, and anything in problem reports you send. People: your customers and staff. Your rights and duties as controller are set out in this section.</p>
+<p><strong>Details of the processing.</strong> Subject matter and purpose: providing JobTrack to you. Duration: while you use JobTrack, plus the time needed to delete or return data. Nature: storing and sending the data listed above. Types of data: job references and IDs, locked job and customer records passed on for job sharing, payment amounts, links, status and references, device names, and anything in problem reports you send. People: your customers and staff. Your rights and duties as controller are set out in this section.</p>
 <p><strong>Your part.</strong> You must have a lawful reason for the Shop Data you collect and enter, give your customers a privacy notice, answer their requests, keep your devices and backups secure, and only give us lawful instructions.</p>
 
 <h2>6. Acceptable use</h2>

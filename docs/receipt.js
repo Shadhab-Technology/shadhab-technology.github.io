@@ -31,6 +31,11 @@ export function amount(value) {
   if (!Number.isSafeInteger(value) || value < 0 || value > 999999999) throw new Error('Invalid receipt amounts.');
   return `£${String(Math.floor(value / 100)).replace(/\B(?=(\d{3})+$)/g, ',')}.${String(value % 100).padStart(2, '0')}`;
 }
+/** 260 of 2599 -> "10%", one decimal place at most, halves up (ReceiptPricing.percentText). */
+function percent(part, of) {
+  const tenths = Math.floor((part * 2000 + of) / (of * 2));
+  return `${Math.floor(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ''}%`;
+}
 function text(value, max) {
   if (typeof value !== 'string' || value.length > max || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value)) throw new Error('Invalid receipt details.');
   return value;
@@ -86,6 +91,8 @@ export async function decodeReceipt(fragment, cryptoApi = globalThis.crypto) {
     if (typeof receipt.updated !== 'boolean') throw new Error('Invalid receipt details.');
     if (receipt.visitType !== null && !/\S/.test(text(receipt.visitType,60))) throw new Error('Invalid receipt details.');
     for (const key of ['completedAt','cancelledAt']) if (receipt[key] !== null) time(receipt[key]);
+    // Checkout discount: present only when above 0; the total stays the price before it.
+    if (receipt.discountMinor !== undefined && (!Number.isSafeInteger(receipt.discountMinor) || receipt.discountMinor < 1 || receipt.totalMinor === null || receipt.discountMinor > receipt.totalMinor)) throw new Error('Invalid discount.');
   } else if (receipt.revision !== null && (!Number.isSafeInteger(receipt.revision) || receipt.revision < 1)) throw new Error('Invalid receipt revision.');
   if (receipt.paymentMethod !== null) text(receipt.paymentMethod,120);
   if (!Array.isArray(receipt.items) || receipt.items.length > 100 || !Array.isArray(receipt.lines) || receipt.lines.length > 500) throw new Error('Invalid work details.');
@@ -127,9 +134,12 @@ export function receiptView(r) {
     amount(item.quantity * item.unitPriceMinor)]);
   const descriptions = new Set(r.items.map(i => i.description.trim()));
   const refunded = r.version === 2 ? r.refundedMinor : 0;
-  const amounts = [['Total', amount(r.totalMinor)], ['Paid when issued', amount(r.paidMinor)]];
+  const discount = r.version === 2 ? r.discountMinor ?? 0 : 0;
+  const due = r.totalMinor === null ? null : r.totalMinor - discount;
+  const amounts = discount > 0 ? [['Subtotal', amount(r.totalMinor)], [`Discount (${percent(discount, r.totalMinor)} off)`, `-${amount(discount)}`]] : [];
+  amounts.push(['Total', amount(due)], ['Paid when issued', amount(r.paidMinor)]);
   if (refunded > 0) amounts.push(['Refunded', amount(refunded)], ['Paid after refunds', amount(r.paidMinor - refunded)]);
-  amounts.push(['Balance when issued', cancelled ? 'Nothing (cancelled)' : amount(r.totalMinor === null ? null : r.totalMinor - (r.paidMinor - refunded))]);
+  amounts.push(['Balance when issued', cancelled ? 'Nothing (cancelled)' : amount(due === null ? null : due - (r.paidMinor - refunded))]);
   return {
     business: r.business.name,
     contact: [r.business.address, r.business.phone].filter(Boolean).join('\n'),
@@ -145,7 +155,7 @@ export function receiptView(r) {
     shortened: r.version === 2 && r.shortened != null ? shortenedNotice(r.shortened) : '',
     receiptId: `Receipt ID: ${r.id}`,
     message: r.test ? 'DEMO RECEIPT — not proof of payment.'
-      : `This is your receipt as it was issued on ${date(r.issuedAt)}. The shop's own records show the latest status; they will check them when you collect.`,
+      : `This is your receipt as it was issued on ${date(r.issuedAt)}. The shop's own records show the latest status; they will check them when you collect. This page is only a copy and is not proof of payment.`,
   };
 }
 function shortenedNotice(s) {
