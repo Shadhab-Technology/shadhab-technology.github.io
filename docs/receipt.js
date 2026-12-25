@@ -139,7 +139,9 @@ export function receiptView(r) {
   const amounts = discount > 0 ? [['Subtotal', amount(r.totalMinor)], [`Discount (${percent(discount, r.totalMinor)} off)`, `-${amount(discount)}`]] : [];
   amounts.push(['Total', amount(due)], ['Paid when issued', amount(r.paidMinor)]);
   if (refunded > 0) amounts.push(['Refunded', amount(refunded)], ['Paid after refunds', amount(r.paidMinor - refunded)]);
-  amounts.push(['Balance when issued', cancelled ? 'Nothing (cancelled)' : amount(due === null ? null : due - (r.paidMinor - refunded))]);
+  // A refund on a collected job is money given back, not a new debt (ReceiptPricing.owedMinor).
+  const owed = due === null ? null : r.version === 2 && r.completedAt !== null ? Math.min(due - (r.paidMinor - refunded), Math.max(0, due - r.paidMinor)) : due - (r.paidMinor - refunded);
+  amounts.push(['Balance when issued', cancelled ? 'Nothing (cancelled)' : amount(owed)]);
   return {
     business: r.business.name,
     contact: [r.business.address, r.business.phone].filter(Boolean).join('\n'),
