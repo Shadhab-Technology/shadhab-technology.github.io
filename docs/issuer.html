@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-GMelVIiBNB68chzz8NWgMpX1ke/nPmAaZQWwiqGP4Ew='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-0ck3NBMZP02AMF8lFlJCYF3siG31MIWcVYa3oMrnaO4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -219,6 +219,9 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div id="aList"></div>
 <p><small>Shown: licence and account facts only (plan, days left, devices, app version, last seen). Not collected, to stay ICO fee-free: staff names, jobs, payments or customers.</small></p>
 <p id="acctMsg" class="msg"></p>
+<h2>Old shop data</h2>
+<p><small id="purgeSummary"></small></p>
+<div id="purgeList"></div>
 </section>
 <section id="shops" class="hidden">
 <h2>Shops on your sync server</h2>
@@ -3233,8 +3236,28 @@ var JT = (function () {
         var p = await openFacts(accts[i].profile), f = await openFacts(accts[i].facts);
         accts[i].name = p.name || ""; accts[i].type = p.type || ""; accts[i].area = f.area || ""; accts[i].heard = f.heard || "";
       }
-      renderAccounts(accts); renderStats(accts);
+      renderAccounts(accts); renderStats(accts); refreshPurge(openFacts);
     } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
+  }
+  // ---- what the daily run deletes, or would delete, for shops whose plan ended (worker/registry/src/purge.js)
+  async function refreshPurge(openFacts) {
+    var box = $("purgeList");
+    try {
+      var res = await fetch(regUrl() + "/purge", { headers: { authorization: await regAuth("purge") }, cache: "no-store" });
+      if (!res.ok) throw new Error();
+      var data = await res.json(), rows = data.rows || [], cards = [];
+      var day = function (t) { return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" }); };
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i], name = (await openFacts(r.profile)).name, card = el("div", r.status === "due" ? "dev alert" : "dev");
+        card.appendChild(el("b", null, (name ? name + " · " : "") + r.account));
+        var when = r.status === "kept" ? "Kept: " + r.why : "Plan ended " + day(r.ended) + ". " +
+          (r.status === "later" ? "Deletes after " + day(r.due) : data.on ? "Deletes at the next daily run" : "Would be deleted now");
+        card.appendChild(el("p", "rep", when + ". Holds " + r.names + " device name(s) and " + r.payments + " card payment record(s)."));
+        cards.push(card);
+      }
+      box.replaceChildren.apply(box, cards);
+      $("purgeSummary").textContent = (data.on ? "Deleting is on." : "Report only: nothing is deleted yet.") + (rows.length ? "" : " No shop data to list.");
+    } catch (e) { box.innerHTML = ""; $("purgeSummary").textContent = "Couldn't load the old shop data list."; }
   }
   // ---- problem reports from shops (Settings → Report a problem); the text is the shop's own words
   var reports = [], KINDS = { app: "The app", printer: "Printer or receipts", sync: "Backup or other devices", payments: "Payments", access: "Licence or access code", other: "Something else" };
