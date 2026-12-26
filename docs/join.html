@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 
 <div class="fee" role="note" aria-label="Card payment fees">
 <p><strong>Card payments by QR (optional):</strong> money goes straight into your own Stripe account. Shadhab Technology never holds your customers' money.</p>
-<p><strong>JobTrack platform fee: 1% of each QR payment</strong> (40p on £40), plus <strong>Stripe's card fee</strong> (from 1.5% + 20p for standard UK cards). Stripe takes both from the payment. No monthly fee for card payments.</p>
+<p><strong>JobTrack platform fee: 1% of each QR payment</strong> (40p on £40), plus <strong>Stripe's card fee</strong> (from 1.5% + 20p for standard UK cards). Stripe takes both from the payment. No extra monthly fee for card payments. JobTrack itself is £12 a month after a 30-day free trial, or £10 a month once your card payments are approved.</p>
 </div>
 
 <form id="join" novalidate>
@@ -109,7 +109,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 </fieldset>
 
 <label>Anything else?<textarea id="notes" maxlength="500"></textarea></label>
-<label class="check"><input id="agree" type="checkbox" required><span>The details above are correct. If I choose card payments, I understand money goes to my own Stripe account, JobTrack's platform fee is 1% of each QR payment, and Stripe's card fees are separate.</span></label>
+<label class="check"><input id="agree" type="checkbox" required><span>The details above are correct. If I choose card payments, I understand money goes to my own Stripe account, JobTrack's platform fee is 1% of each QR payment, and Stripe's card fees are separate. JobTrack is for my business, and I'll be asked to agree to the <a href="terms.html">terms</a> before I start using it.</span></label>
 <button>Send my details</button>
 <button type="button" id="copy" class="ghost">Copy my details instead</button>
 <p id="status" role="status" aria-live="polite"></p>
