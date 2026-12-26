@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y1po0QZFJyh+GfE4BpQ3Yv7zjDw2l17ox2n4AEi86yg=' 'sha256-MA7Q/4hngSbNuPHVHMnyvMyypCKjNycIozbYSTSzzWE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y1po0QZFJyh+GfE4BpQ3Yv7zjDw2l17ox2n4AEi86yg=' 'sha256-MA7Q/4hngSbNuPHVHMnyvMyypCKjNycIozbYSTSzzWE=' 'sha256-kJtPDhOYvcEC0KqXfjvp0B3uxWyBipZiKXT6NccRi+A='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobTrack by Shadhab Technology</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Cpath d='M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22' fill='none' stroke='%23f0a48c' stroke-width='3'/%3E%3C/svg%3E">
@@ -186,6 +186,12 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
   @media (min-width:900px){.r .rcap{justify-self:start;align-self:center;margin:0 0 0 6vw;max-width:24rem;text-align:left}.r .rcap p{margin:0}}
   .r .phones .rcap{justify-self:center;align-self:end;margin:0 16px 5svh;text-align:center}.r .phones .rcap p{margin:0 auto}
 }
+/* Slim page slider on the right, with a play button that glides down at a brisk-walk pace. */
+.glide{position:fixed;right:2px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;align-items:center;gap:8px}
+.glide input{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:ltr;width:20px;height:56vh;margin:0;background:linear-gradient(var(--accent),var(--accent)) center/3px 100% no-repeat;cursor:pointer}
+.glide input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:36px;border-radius:5px;background:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+.glide input::-moz-range-thumb{width:10px;height:36px;border:0;border-radius:5px;background:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+.glide button{width:28px;height:28px;padding:0;border:2px solid var(--accent);border-radius:50%;background:var(--bg);color:var(--ink);font:12px/1 var(--sans);cursor:pointer}
 </style>
 </head>
 <body>
@@ -453,6 +459,30 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
   function u(){q||(q=requestAnimationFrame(f))}
   addEventListener('scroll',u,{passive:true});addEventListener('resize',u);
   R.forEach(function(e){e._d.im.forEach(function(m){m.onload=m.onload||u})});f();
+})();
+</script>
+<script>
+// Right-hand slider: drag to move through the page; the button scrolls at a steady walking pace until you touch the page.
+(function(){
+  var SPEED=180; // px per second
+  var d=document.documentElement,b=document.createElement('div');b.className='glide';
+  b.innerHTML='<input type="range" min="0" max="1000" value="0" aria-label="Page position"><button type="button"></button>';
+  document.body.appendChild(b);
+  var s=b.firstChild,p=b.lastChild,id=0,y,t;
+  function max(){return d.scrollHeight-innerHeight}
+  function go(v){scrollTo({top:v,behavior:'instant'})}
+  function label(on){p.textContent=on?'\u275A\u275A':'\u25BC';p.setAttribute('aria-label',on?'Pause scrolling':'Scroll the page slowly')}
+  function stop(){cancelAnimationFrame(id);id=0;label(false)}
+  function step(now){
+    y+=SPEED*Math.min(now-(t||now),100)/1000;t=now;go(y);
+    if(y<max())id=requestAnimationFrame(step);else stop();
+  }
+  p.onclick=function(){if(id)return stop();y=scrollY<max()-1?scrollY:0;t=0;label(true);id=requestAnimationFrame(step)};
+  s.oninput=function(){stop();go(s.value/1000*max())};
+  function outside(e){if(id&&!b.contains(e.target))stop()}
+  ['wheel','touchstart','keydown','mousedown'].forEach(function(n){addEventListener(n,outside,{passive:true})});
+  addEventListener('scroll',function(){s.value=Math.round(scrollY/max()*1000)||0},{passive:true});
+  label(false);
 })();
 </script>
 </body>
