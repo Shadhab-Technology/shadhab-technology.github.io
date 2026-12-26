@@ -187,11 +187,12 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font:.75rem/1.6 var(--m
   .r .phones .rcap{justify-self:center;align-self:end;margin:0 16px 5svh;text-align:center}.r .phones .rcap p{margin:0 auto}
 }
 /* Slim page slider on the right, with a play button that glides down at a brisk-walk pace. */
-.glide{position:fixed;right:2px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;align-items:center;gap:8px}
-.glide input{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:ltr;width:20px;height:56vh;margin:0;background:linear-gradient(var(--accent),var(--accent)) center/3px 100% no-repeat;cursor:pointer}
-.glide input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:36px;border-radius:5px;background:var(--ink);box-shadow:0 0 0 2px var(--accent)}
-.glide input::-moz-range-thumb{width:10px;height:36px;border:0;border-radius:5px;background:var(--ink);box-shadow:0 0 0 2px var(--accent)}
-.glide button{width:28px;height:28px;padding:0;border:2px solid var(--accent);border-radius:50%;background:var(--bg);color:var(--ink);font:12px/1 var(--sans);cursor:pointer}
+.glide{position:fixed;right:3px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:.55;transition:opacity .3s var(--e)}
+.glide:hover,.glide:focus-within{opacity:1}
+.glide input{-webkit-appearance:none;appearance:none;writing-mode:vertical-lr;direction:ltr;width:14px;height:42vh;margin:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat;cursor:pointer}
+.glide input::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:28px;border-radius:2px;background:var(--muted)}
+.glide input::-moz-range-thumb{width:3px;height:28px;border:0;border-radius:2px;background:var(--muted)}
+.glide button{width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--muted);font:8px/1 var(--sans);cursor:pointer}
 </style>
 </head>
 <body>
