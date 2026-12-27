@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-0ck3NBMZP02AMF8lFlJCYF3siG31MIWcVYa3oMrnaO4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-gb2TvPwJfOLEQeYNbSLyOaBjcyLnNUepC/pBTfdQlGE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3223,7 +3223,7 @@ var JT = (function () {
     $("noteSend").disabled = $("noteText").disabled = false;
   };
   // ---- shops: each account by business name, its devices and who manages them (owner) or not (staff)
-  var SHOP_TYPES = { tailor: "Tailor or alterations", dry_cleaner: "Dry cleaner", shoe_keys: "Shoe repair and keys", phone_repair: "Phone or computer repair", plumbing: "Plumbing or heating", other: "Other business" };
+  var SHOP_TYPES = {"tailor": "Tailor or alterations", "dry_cleaner": "Dry cleaner", "shoe_keys": "Shoe repair and keys", "phone_repair": "Phone or computer repair", "plumbing": "Plumbing or heating", "bike_repair": "Bike repair", "upholstery": "Upholstery", "curtains_blinds": "Curtains and blinds", "watch_repair": "Watch repair", "dressmaker": "Dressmaking and bridal", "laundry": "Laundry and ironing", "other": "Other business"};
   async function refreshAccounts() {
     var url = regUrl(); if (!url || !S) return;
     try {
