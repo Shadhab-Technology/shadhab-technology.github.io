@@ -31,11 +31,11 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
 <h1>JobTrack privacy policy</h1>
-<p><strong>Last updated:</strong> 26 December 2026 (added the record of agreeing to our terms) · Version privacy-2026-12-26</p>
+<p><strong>Last updated:</strong> 27 December 2026 (added the locked server copy) · Version privacy-2026-12-27</p>
 <div class="sum">
 <p><strong>The short version</strong></p>
 <ul>
-<li>Your shop's job and customer records are kept on <strong>your own device</strong>, encrypted. We don't receive them. If you turn on job sharing, they can pass through our service on their way between your phones, locked so we can't read them, and we don't keep them.</li>
+<li>Your shop's job and customer records are kept on <strong>your own device</strong>, encrypted. A locked copy is also kept on our service so you can get them back on a new phone. Only your shop's phones hold the key: we can't read it. If you turn on job sharing, records can pass through our service on their way between your phones, locked so we can't read them, and we don't keep them.</li>
 <li>We keep what we need to run your account: your devices, your licence, your subscription, and an email check. Our account database stores a scrambled code instead of your email address.</li>
 <li>If you take card payments by QR, we keep each payment's job reference, amount and status, so the job can be marked paid. We don't keep your customers' names, phone numbers or card details.</li>
 <li>We don't show adverts, sell data or track you with analytics.</li>
@@ -52,10 +52,11 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 
 <h2>2. What stays on your device</h2>
 <ul>
-<li>The app stores what your shop enters: customer names and phone numbers, jobs, garments, alterations, prices, payments recorded, dates and notes. These records are kept in an encrypted store on your device. We don't receive them.</li>
+<li>The app stores what your shop enters: customer names and phone numbers, jobs, garments, alterations, prices, payments recorded, dates and notes. These records are kept in an encrypted store on your device.</li>
 <li>On Android, cloud backup is turned off for JobTrack, so your records are not copied to Google's backup service.</li>
 <li>JobTrack can save a password-protected backup to USB or a place you choose, and can copy records to the shop owner's phone over the shop's Wi-Fi. If you set up your own sync server, records go to that server, which you control. We don't receive any of these copies or the backup password.</li>
 <li>If you turn on job sharing between your shop's phones, records go straight from phone to phone when two iPhones are on the same Wi-Fi. Otherwise (on different networks, or with an Android phone) they pass through our service, locked with a key that only the two phones have: we can't read them and we don't keep them. To help the phones find each other, our service also passes on short connection messages (such as each phone's Shop ID and a temporary network address) and doesn't keep them.</li>
+<li><strong>Server copy.</strong> JobTrack keeps a copy of your shop's records on our service (Cloudflare), so a new or replacement phone can get them. Each record is locked on your phone, with your shop's own key, before it is sent. We can't read the copy, and neither can Cloudflare. Phones pass each other the key over the same locked connection used for job sharing. When a phone is removed from your shop, your other phones make a new key, so the removed phone can't read anything newer. The copy holds records changed in the last 2 months, plus jobs still open. The owner can make a recovery code to open it if every phone is lost; we don't keep the code. We see how many locked records your shop has, their size and when each was sent, and use this only to run the copy.</li>
 <li>The iPhone version runs in the phone's web browser and keeps its records in the browser's storage on that phone.</li>
 <li>The camera is only used to scan QR codes. Pictures are not stored or sent anywhere.</li>
 </ul>
@@ -105,7 +106,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <h2>5. Who we share information with</h2>
 <p>We don't sell personal information. We use these service providers, who handle it for us or under their own terms:</p>
 <ul>
-<li><strong>Cloudflare</strong>: hosts our device, licence, billing and payment service, and the iPhone version.</li>
+<li><strong>Cloudflare</strong>: hosts our device, licence, billing and payment service, the iPhone version, and your shop's locked server copy.</li>
 <li><strong>Stripe</strong>: subscription billing and card payments by QR. Stripe is responsible for its own use of payment data. See <a href="https://stripe.com/gb/privacy" rel="noopener noreferrer">Stripe's privacy policy</a>.</li>
 <li><strong>Google</strong>: Gmail and Apps Script, for email, sign-in codes and support.</li>
 <li><strong>GitHub</strong>: hosts this website, receipt pages and app downloads.</li>
@@ -119,6 +120,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <h2>6. How long we keep it</h2>
 <ul>
 <li><strong>Account, device, licence, subscription and card payment records</strong> (including postcode district, "how did you hear" and reasons for leaving): while your account is open, then deleted within 12 months after it closes. What belongs to the shop, such as job details in card payment records and device names, we delete within 90 days of its plan ending, as our <a href="terms.html">terms</a> say. If there is a legal claim, we keep what's relevant until it ends.</li>
+<li><strong>Locked server copy:</strong> each record while it has changed in the last 2 months or belongs to a job still open. The whole copy is deleted within 90 days of your plan ending, or after 80 days with none of your phones connecting.</li>
 <li><strong>Billing and tax records:</strong> 6 years after the end of the tax year they relate to, as tax law requires.</li>
 <li><strong>Free-trial checks</strong> (scrambled email code and card fingerprint): for as long as we offer free trials, so the same email or card can't get a second trial.</li>
 <li><strong>Problem reports:</strong> up to 90 days, or sooner once dealt with.</li>
