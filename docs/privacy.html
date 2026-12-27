@@ -31,7 +31,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by Shadhab Technology</span></a></div></header>
 <main class="wrap">
 <h1>JobTrack privacy policy</h1>
-<p><strong>Last updated:</strong> 27 December 2026 (added the locked server copy) · Version privacy-2026-12-27</p>
+<p><strong>Last updated:</strong> 27 December 2026 · Version privacy-2026-12-27b</p>
 <div class="sum">
 <p><strong>The short version</strong></p>
 <ul>
@@ -74,7 +74,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <p>No job or customer records are sent in check-ins. (Anything you type into a problem report or message does reach us.) We use this to run your account, renew licences, stop misuse and keep the service secure.</p>
 <p><strong>Your email address.</strong> To sign up, reset a passcode or start a subscription, we send a code to your email address. The address passes through Google (our Apps Script email sender and Gmail) to send the code. Our account database then stores only a <strong>scrambled code made from it</strong>, not the address itself. Gmail may keep a copy of the code email in our sent mail. Sign-in codes expire after 15 minutes. We use this to check you own the email, and to allow one free trial per email address.</p>
 <p><strong>Your internet address.</strong> Our service provider, Cloudflare, sees your device's internet (IP) address when it connects. To stop abuse of email codes, we keep a scrambled code made from it for 1 day.</p>
-<p><strong>Your subscription.</strong> When you subscribe, Stripe collects your billing email, address and card on its own checkout page. We send Stripe a random reference for your account, the version of our terms you accepted, and your answer to "How did you hear about JobTrack?". Stripe tells us, and we keep: the subscription ID, status, price, trial and paid-until dates, whether Stripe flagged a payment risk, and your reason if you cancel. From your billing address we keep only the postcode district (for example "OL1"), stored encrypted, plus your answer to the optional "How did you hear about JobTrack?" question. To allow only one free trial per card, we keep Stripe's card fingerprint (an ID for the card, not the card number). We never see your full card details.</p>
+<p><strong>Your subscription.</strong> When you subscribe, Stripe collects your billing email, address and card on its own checkout page. We send Stripe a random reference for your account, the version of our terms you accepted, and your answer to "How did you hear about JobTrack?". Stripe tells us, and we keep: the subscription ID, status, price, trial and paid-until dates, whether Stripe flagged a payment risk, and your reason if you cancel. From your billing address we keep only the postcode district (for example "OL1"), stored encrypted, plus your answer to the optional "How did you hear about JobTrack?" question. We allow one free trial per shop and per email address. Earlier sign-ups also had Stripe's card fingerprint kept (an ID for the card, not the card number); we no longer use it for trials, and you can ask us to delete it. We never see your full card details.</p>
 <p><strong>Card payments by QR (if your shop uses them).</strong> We keep:</p>
 <ul>
 <li>your shop's Stripe account ID, and whether Stripe has approved it;</li>
@@ -101,15 +101,15 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 </ul>
 <p>We don't currently send marketing to our customers. If we start, it will be only where the law allows, and every message will let you opt out. Agreeing to the terms or paying for JobTrack is never treated as agreeing to marketing.</p>
 <p>Some checks are automatic: the device check decides whether JobTrack can start, and the free-trial check decides whether a trial is offered. These checks are made by computer. If one goes against you, you can tell us your side, ask for a person to look at it again, and challenge the result, by emailing us.</p>
-<p><strong>Where we get information from:</strong> from you; from your shop (for example device names, which may include staff names); from Stripe (subscription status, billing postcode, payment risk warnings and card ID); and, for businesses we contact, from the public sources listed above.</p>
+<p><strong>Where we get information from:</strong> from you; from your shop (for example device names, which may include staff names); from Stripe (subscription status, billing postcode, payment risk warnings); and, for businesses we contact, from the public sources listed above.</p>
 
 <h2>5. Who we share information with</h2>
 <p>We don't sell personal information. We use these service providers, who handle it for us or under their own terms:</p>
 <ul>
-<li><strong>Cloudflare</strong>: hosts our device, licence, billing and payment service, the iPhone version, and your shop's locked server copy.</li>
+<li><strong>Cloudflare</strong>: hosts this website, our device, licence, billing and payment service, the iPhone version, and your shop's locked server copy.</li>
 <li><strong>Stripe</strong>: subscription billing and card payments by QR. Stripe is responsible for its own use of payment data. See <a href="https://stripe.com/gb/privacy" rel="noopener noreferrer">Stripe's privacy policy</a>.</li>
 <li><strong>Google</strong>: Gmail and Apps Script, for email, sign-in codes and support.</li>
-<li><strong>GitHub</strong>: hosts this website, receipt pages and app downloads.</li>
+<li><strong>GitHub</strong>: hosts a copy of this website, receipt pages and app downloads.</li>
 <li><strong>Web3Forms</strong>: the rental "I'm interested" form.</li>
 <li><strong>WhatsApp (Meta)</strong>: support, only for shops that choose to use it.</li>
 <li><strong>ntfy</strong>: sends alerts to our own phone. The alerts contain no personal information.</li>
@@ -122,7 +122,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <li><strong>Account, device, licence, subscription and card payment records</strong> (including postcode district, "how did you hear" and reasons for leaving): while your account is open, then deleted within 12 months after it closes. What belongs to the shop, such as job details in card payment records and device names, we delete within 90 days of its plan ending, as our <a href="terms.html">terms</a> say. If there is a legal claim, we keep what's relevant until it ends.</li>
 <li><strong>Locked server copy:</strong> each record while it has changed in the last 2 months or belongs to a job still open. The whole copy is deleted within 90 days of your plan ending, or after 80 days with none of your phones connecting.</li>
 <li><strong>Billing and tax records:</strong> 6 years after the end of the tax year they relate to, as tax law requires.</li>
-<li><strong>Free-trial checks</strong> (scrambled email code and card fingerprint): for as long as we offer free trials, so the same email or card can't get a second trial.</li>
+<li><strong>Free-trial checks</strong> (shop ID and scrambled email code): for as long as we offer free trials, so the same shop or email can't get a second trial.</li>
 <li><strong>Problem reports:</strong> up to 90 days, or sooner once dealt with.</li>
 <li><strong>Sign-in codes</strong> stop working after 15 minutes, and scrambled internet address codes are only used for 1 day. Both are deleted with your account records.</li>
 <li><strong>Emails, sign-up emails and messages:</strong> up to 2 years after our last contact, unless you become a customer, when we keep what's needed while your account is open.</li>
