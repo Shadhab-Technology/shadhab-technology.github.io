@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-gb2TvPwJfOLEQeYNbSLyOaBjcyLnNUepC/pBTfdQlGE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-snfT/AASJ0ihDAppvBjGAl3VIeBkipR9Ghi/LDn/yzU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3897,7 +3897,7 @@ var JT = (function () {
       show("dUResult", true); msg("unlockMsg", "Lock removal code for " + current + ". Scan or paste it on that SUNMI.");
     } catch (e) { msg("unlockMsg", e.message || "Couldn't make the code.", true); }
   };
-  // Remote reset. RESET_CONFIRMS: how many times you confirm before it's sent (Shadhab asked for "the second time").
+  // Remote reset. RESET_CONFIRMS: how many times you confirm before it's sent.
   var RESET_CONFIRMS = 2;
   $("dRemote").onclick = async function () {
     if (!regUrl()) return msg("remoteMsg", "Set the check-in service address in Settings first.", true);
