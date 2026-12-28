@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-jmHC9vNyvnXQmXQ4eP0ycJT7tFS8jravCxO9x9KWItc='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AvzNRKeiER91lBts4Pe82nQW8QlSusz8JYQC5QxjXhw='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>JobTrack · Offline counter demo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1b1930;background:#f6f5fb;font:16px/1.45 system-ui,-apple-system,sans-serif}button{font:inherit;font-weight:650;cursor:pointer;color:inherit;min-height:44px;background:transparent;border:0;border-radius:13px;padding:10px 15px}:focus-visible{outline:3px solid #d77900;outline-offset:3px}button:hover{background:#eceaf8}header,main,footer{width:min(100% - 36px,920px);margin:auto}header,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0;border-bottom:1px solid #dddbea}.brand{font-size:23px;font-weight:800;letter-spacing:-.04em;gap:9px}.brand svg{width:36px;height:36px;color:#fff;background:#4f46e5;padding:5px;border-radius:11px}.tag,small,footer,.muted{color:#5a566e;font-size:14px}.tag{display:flex;align-items:center;gap:8px;font-weight:600}.tag:before{content:"";width:9px;height:9px;background:#17845c;border-radius:100%}main{padding:36px 0 22px}h1,h2,p{margin:0}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15;letter-spacing:-.045em}h2{font-size:22px;letter-spacing:-.03em;line-height:1.25}.intro{margin:9px 0 24px;color:#55526b}.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:24px;align-items:start}.jobs{display:grid;gap:10px;margin-top:13px}.job,.ticket,dialog{background:white;border:1px solid #dfddea;border-radius:20px 20px 20px 6px;box-shadow:0 5px 15px #1b193006}.job{text-align:left;padding:16px;width:100%;font-weight:500}.job[aria-pressed=true]{background:#eeedff;border-color:#4f46e5;box-shadow:0 0 0 1px #4f46e5}.job b{display:block;font-size:17px;margin:7px 0 1px;letter-spacing:-.02em}.status{padding:4px 10px;border-radius:24px;font-size:13px;font-weight:650;background:#eeeef4;color:#55526b}.s1{color:#794700;background:#fff0ce}.s2{color:#136542;background:#d9f6e7}.s3{color:#4034ba;background:#e5e2ff}.ticket{padding:24px;box-shadow:0 7px 25px #1b193009}.ticket h2{margin:14px 0 4px;font-size:26px}.eyebrow{font-weight:700;letter-spacing:.09em;font-size:12px;text-transform:uppercase;color:#554ccb}.progress{display:flex;gap:5px;margin:22px 0}.step{color:#6b677e;font-size:12px;flex:1;padding-top:7px;border-top:5px solid #eceaf8;text-align:center}.done{border-color:#4f46e5;color:#4139bc;font-weight:650}dl{border-top:1px dashed #cecadd;padding-top:15px;margin:15px 0}dl .row{margin-bottom:5px}dd{margin:0;font-variant-numeric:tabular-nums}.total{font-weight:750;font-size:18px;margin-top:11px}.primary{color:white;background:#4f46e5;width:100%;padding:14px;margin-top:14px}.primary:hover{background:#3931bb}#hint{font-size:15px;color:#55526b}.minor{padding:6px 10px;color:#453bbd;font-size:14px}footer{border-top:1px solid #dddbea;padding:16px 0 28px;flex-wrap:wrap}dialog{width:min(92%,445px);color:inherit;padding:26px;max-height:90dvh}dialog::backdrop{background:#17143280}dialog h2{font-size:32px;margin:12px 0}dialog p{margin:12px 0}.price{font-size:42px;font-weight:750;letter-spacing:-.05em}.price small{font-weight:500;letter-spacing:0}dialog .muted{border-top:1px solid #dddbea;padding-top:15px}
@@ -50,6 +50,7 @@ select{font:inherit;font-size:16px;color:#282154;background:white;border:1px sol
       <!-- Examples reached by link only: the app has no shop type of their own for these. -->
       <option value="sewing_machine" hidden>Sewing machine servicing</option>
       <option value="tandem" hidden>Tandem repair</option>
+      <option value="site_work" hidden>EPOS and shopfitting</option>
     </select>
   </div>
 </div>
@@ -133,12 +134,21 @@ const shops={
     ["Tandem", "Fit a new timing chain and index the gears", 85, 30, "Quote approved", "Yes"],
     ["Touring tandem", "Adjust both brakes", 48, 15, "Reported fault", "Rear brake rubs"],
     ["Tandem wheel", "Replace two spokes and true the rim", 32, 32, "Make and frame colour", "Ridgeway · dark blue"]
+  ],
+  site_work: [
+    ["EPOS system", "Install two tills and test the receipt printers", 480, 180, "Installation visit", "24 June, 08:00 · 14 Market Street"],
+    ["Supermarket shelving", "Fit six bays of shelving in aisle 3", 950, 400, "Measurements (cm)", "600 × 210 × 45"],
+    ["Shop counter", "Build and fit the counter", 640, 640, "Quote approved", "Yes"]
   ]
 };
-const labels=['Received','In progress','Ready','Collected'];
+// Like the app: work at the customer's address ends as Completed, not Collected.
+const onSite=()=>$('shop').value==='site_work';
+let labels;
 const money=v=>'£'+v.toFixed(2);
 let samples,selection,stage;
 function render(){
+  labels=['Received','In progress','Ready',onSite()?'Completed':'Collected'];
+  document.querySelector('h1').textContent=onSite()?'From booking to completion':'From drop-off to collection';
   $('jobs').replaceChildren();
   samples.forEach(([name,note],i)=>{
     const b=document.createElement('button'),id='JT-'+(101+i);
@@ -158,9 +168,14 @@ function render(){
     remaining?'Take the balance and hand back the order. This payment is a simulation.':'Paid in full. Hand back the order to finish the job.',
     'Collected and paid in full. Pick another job or reset the demo.'
   ];
+  if(onSite()){
+    hints[1]='Once the work is finished, mark the job ready to sign off.';
+    hints[2]=remaining?'Take the balance and complete the job. This payment is a simulation.':'Paid in full. Mark the work complete to finish the job.';
+    hints[3]='Completed and paid in full. Pick another job or reset the demo.';
+  }
   const buttons=[
     'Start work','Mark ready',
-    remaining?'Simulate '+money(remaining)+' payment & collection':'Mark collected',
+    remaining?'Simulate '+money(remaining)+' payment & '+(onSite()?'completion':'collection'):onSite()?'Mark work complete':'Mark collected',
     stage.every(v=>v===3)?'Reset demo':'Next open job'
   ];
   $('detail').innerHTML=`<div class="row"><span class="eyebrow">Ticket JT-${101+selection}</span>
