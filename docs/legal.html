@@ -15,12 +15,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 ui-sans-serif
 .wrap{max-width:44rem;margin:0 auto;padding:0 16px}
 header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;min-height:64px;font-weight:700}
 header a{color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}header span{color:var(--muted);font-weight:400}
-main{padding:3rem 0 4rem}
-h1{font-size:clamp(2rem,6vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0 0 1.5rem}
-h2{font-size:1.15rem;margin:2rem 0 .5rem}
-p,li{color:var(--muted)}strong{color:var(--ink)}a{color:var(--accent)}
-mark{background:rgba(240,164,140,.2);color:var(--ink);padding:0 .2em;border-radius:3px}
-.draft{border:1px solid var(--line);border-left:3px solid var(--accent);padding:1rem 1.25rem;border-radius:8px;margin-bottom:2rem;color:var(--muted)}
+main.wrap{padding-block:2.5rem 3rem}
+h1{font-size:clamp(1.625rem,5vw,2rem);letter-spacing:-.03em;line-height:1.05;margin:0 0 1.5rem}
+p{color:var(--muted);overflow-wrap:anywhere}strong{color:var(--ink)}a{color:var(--accent)}
+details{margin:1.5rem 0;border-block:1px solid var(--line);font-size:.9375rem}
+summary{padding:.75rem 0;color:var(--muted);cursor:pointer;font-size:.875rem}
+summary:hover,summary:focus-visible{color:var(--ink)}
+details p{margin:0 0 .75rem}
 footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:var(--muted)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </style>
@@ -29,12 +30,14 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <header><div class="wrap"><a href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22" fill="none" stroke="#f0a48c" stroke-width="3"/></svg>JobTrack <span>by SY Technologies</span></a></div></header>
 <main class="wrap">
 <h1>Business details</h1>
-<p>JobTrack is sold by a UK sole trader under the trading name SY Technologies.</p>
-<p><strong>Business name:</strong> SY Technologies</p>
+<p>SY Technologies is the trading name of the UK sole trader who sells JobTrack.</p>
+<p><strong>Email:</strong> <a href="mailto:sy.technologies00@gmail.com">sy.technologies00@gmail.com</a></p>
+<details>
+<summary>View legal information</summary>
 <p><strong>Owner and seller:</strong> Shadhab Yasin</p>
 <p><strong>Postal address for legal notices:</strong> 1-3 Watersheddings Street, Oldham OL4 2PA</p>
-<p><strong>Email:</strong> <a href="mailto:sy.technologies00@gmail.com">sy.technologies00@gmail.com</a></p>
 <p><strong>VAT:</strong> not registered</p>
+</details>
 <p>See also our <a href="terms.html" rel="nofollow">terms</a> and <a href="privacy.html" rel="nofollow">privacy policy</a>.</p>
 </main>
 <footer><div class="wrap">&copy; 2026 SY Technologies · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a></div></footer>
