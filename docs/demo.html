@@ -4,39 +4,22 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AvzNRKeiER91lBts4Pe82nQW8QlSusz8JYQC5QxjXhw='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>JobTrack · Offline counter demo</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-brCtoithYZnOR5/NVcTtHweoHaZAKAl9JN3ezMQD4Ew='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>JobTrack · Try the counter</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#1b1930;background:#f6f5fb;font:16px/1.45 system-ui,-apple-system,sans-serif}button{font:inherit;font-weight:650;cursor:pointer;color:inherit;min-height:44px;background:transparent;border:0;border-radius:13px;padding:10px 15px}:focus-visible{outline:3px solid #d77900;outline-offset:3px}button:hover{background:#eceaf8}header,main,footer{width:min(100% - 36px,920px);margin:auto}header,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0;border-bottom:1px solid #dddbea}.brand{font-size:23px;font-weight:800;letter-spacing:-.04em;gap:9px}.brand svg{width:36px;height:36px;color:#fff;background:#4f46e5;padding:5px;border-radius:11px}.tag,small,footer,.muted{color:#5a566e;font-size:14px}.tag{display:flex;align-items:center;gap:8px;font-weight:600}.tag:before{content:"";width:9px;height:9px;background:#17845c;border-radius:100%}main{padding:36px 0 22px}h1,h2,p{margin:0}h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15;letter-spacing:-.045em}h2{font-size:22px;letter-spacing:-.03em;line-height:1.25}.intro{margin:9px 0 24px;color:#55526b}.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:24px;align-items:start}.jobs{display:grid;gap:10px;margin-top:13px}.job,.ticket,dialog{background:white;border:1px solid #dfddea;border-radius:20px 20px 20px 6px;box-shadow:0 5px 15px #1b193006}.job{text-align:left;padding:16px;width:100%;font-weight:500}.job[aria-pressed=true]{background:#eeedff;border-color:#4f46e5;box-shadow:0 0 0 1px #4f46e5}.job b{display:block;font-size:17px;margin:7px 0 1px;letter-spacing:-.02em}.status{padding:4px 10px;border-radius:24px;font-size:13px;font-weight:650;background:#eeeef4;color:#55526b}.s1{color:#794700;background:#fff0ce}.s2{color:#136542;background:#d9f6e7}.s3{color:#4034ba;background:#e5e2ff}.ticket{padding:24px;box-shadow:0 7px 25px #1b193009}.ticket h2{margin:14px 0 4px;font-size:26px}.eyebrow{font-weight:700;letter-spacing:.09em;font-size:12px;text-transform:uppercase;color:#554ccb}.progress{display:flex;gap:5px;margin:22px 0}.step{color:#6b677e;font-size:12px;flex:1;padding-top:7px;border-top:5px solid #eceaf8;text-align:center}.done{border-color:#4f46e5;color:#4139bc;font-weight:650}dl{border-top:1px dashed #cecadd;padding-top:15px;margin:15px 0}dl .row{margin-bottom:5px}dd{margin:0;font-variant-numeric:tabular-nums}.total{font-weight:750;font-size:18px;margin-top:11px}.primary{color:white;background:#4f46e5;width:100%;padding:14px;margin-top:14px}.primary:hover{background:#3931bb}#hint{font-size:15px;color:#55526b}.minor{padding:6px 10px;color:#453bbd;font-size:14px}footer{border-top:1px solid #dddbea;padding:16px 0 28px;flex-wrap:wrap}dialog{width:min(92%,445px);color:inherit;padding:26px;max-height:90dvh}dialog::backdrop{background:#17143280}dialog h2{font-size:32px;margin:12px 0}dialog p{margin:12px 0}.price{font-size:42px;font-weight:750;letter-spacing:-.05em}.price small{font-weight:500;letter-spacing:0}dialog .muted{border-top:1px solid #dddbea;padding-top:15px}
-@media(max-width:700px){header{padding:14px 0}main{padding:20px 0 16px}.intro{margin-bottom:16px;font-size:15px}.grid{display:block}.jobs{display:flex;gap:6px;margin:3px 0 13px}.job{padding:10px 0;text-align:center;border-radius:12px}.job b,.job .muted,.job .status{display:none}.job .row{justify-content:center}.job small{font-weight:700;font-size:13px;color:inherit}.ticket{padding:18px}.ticket h2{font-size:23px}.progress{margin:16px 0}.step{font-size:11px}.tag{font-size:13px}footer{gap:4px}.brand{font-size:21px}.row h2{font-size:18px}.minor{padding:6px 2px}}
-a{color:#453bbd;text-underline-offset:3px;overflow-wrap:anywhere}
-a.primary{display:block;text-align:center;border-radius:13px;font-weight:650;text-decoration:none}
-footer{justify-content:flex-start}#show{margin-left:auto;background:#e3e1fb;padding:10px 14px}#show:hover{background:#d9d5fe}
-#close{width:100%;margin-top:6px}.ticket{min-width:0}
-@media(max-width:700px){footer{gap:14px}#show{margin:0;width:100%;order:-1}dialog{padding:20px}}
-
-.intro{margin:8px 0 0}
-.heading{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:28px}
-.shop{display:grid;gap:5px;color:#55526b;font-weight:650;font-size:14px;min-width:0}
-select{font:inherit;font-size:16px;color:#282154;background:white;border:1px solid #bcb5df;border-radius:12px;min-height:46px;width:100%;padding:8px 30px 8px 12px;cursor:pointer}
-.intake{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:14px;padding:10px 12px;border-radius:10px;background:#f6f5fb;line-height:1.4;color:#55526b}
-.intake strong{color:#282154;text-align:right;overflow-wrap:anywhere}
-@media(max-width:820px){.heading{align-items:stretch;flex-direction:column;gap:14px;margin-bottom:16px}.shop{display:flex;align-items:center;gap:12px}.shop label{white-space:nowrap}select{min-width:0;max-width:320px;padding-right:6px}.intro{margin:6px 0 0}.intake{margin-top:10px}.progress{margin:16px 0}}
-@media(max-width:460px){.heading{gap:10px;margin-bottom:8px}.ticket{padding:14px}main{padding-top:14px}select{font-size:15px}.shop{gap:8px}.step{font-size:10px}.intake{font-size:13px}.progress{margin:14px 0}.ticket h2{margin-top:8px}dl{margin:11px 0;padding-top:11px}#hint{font-size:14px}#action{font-size:15px;padding:12px 8px;margin-top:10px}}
-@media(max-width:365px){.shop{display:grid;gap:3px}.intake{display:grid;gap:2px}.intake strong{text-align:left}.step{overflow-wrap:anywhere}}
+*{box-sizing:border-box}body{margin:0;background:#f2f4f9;color:#19213a;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1080px,94%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:20px 0}svg{width:32px;color:#5344d5}.brand{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:8px}
+button,input,select,.primary{font:inherit;color:inherit;padding:11px 14px;border:1px solid #dbe0eb;background:white;border-radius:11px;max-width:100%;min-width:0}button,.primary{cursor:pointer;font-weight:650}button:hover{border-color:#5142cf;background:#f3f2ff}button:active{transform:translateY(1px)}.primary{display:block;background:#5342d6;color:white;text-align:center;text-decoration:none;border:0}.primary:hover{background:#4030b4}
+.hero{background:#192340;color:white;border-radius:22px;padding:24px 28px;display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:center}.hero select{background:#303c60;color:white;border-color:#556183;width:100%;margin-top:6px;font-weight:650}.hero option{color:#19213a;background:white}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px}.hero p,.hero label{color:#d4dbf5}.hero p{margin-top:5px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.stats button{text-align:left;color:#59637e;font-size:14px}.stats strong{display:block;font-size:23px;color:#19213a}.grid{display:grid;grid-template-columns:2fr 3fr;gap:16px;align-items:start}
+section,dialog{background:white;border:1px solid #dfe4ed;border-radius:20px;padding:22px;min-width:0;box-shadow:0 5px 14px #15254a05}h2{letter-spacing:-.6px;font-size:22px}input,#new select{width:100%;margin:10px 0}small,.muted,footer{color:#606b82;font-size:14px}.job{width:100%;text-align:left;margin-top:8px;padding:13px}.job b{display:block;margin:5px 0 2px;font-size:17px}.job small{font-weight:450}
+[aria-pressed=true]{background:#efefff!important;border-color:#5645d6;box-shadow:inset 0 0 0 1px #5645d6}.status{font-size:12px;font-weight:700;border-radius:20px;padding:5px 10px;background:#e9edfa;color:#354c91}.s1{background:#fff1d6;color:#824800}.s2,.s3{background:#dcf7eb;color:#11674f}
+.eyebrow{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;font-weight:750;color:#5042be}#detail h2{font-size:27px;margin-top:10px}.steps{display:flex;gap:4px;margin:19px 0}.steps span{flex:1;border-top:5px solid #e6eaf3;padding-top:6px;font-size:13px;color:#616982}.steps .done{border-color:#5946d9;color:#4535b8;font-weight:650}.box{background:#f3f5fa;padding:14px;border-radius:12px;margin:12px 0}.box b{display:block}dl{margin:12px 0}dd{font-weight:650;margin:0}dl div{padding:4px 0}.total{border-top:1px dashed #ccd1df;margin-top:6px;padding-top:10px;font-size:20px;font-weight:700}#action,#close,dialog button{width:100%;margin-top:10px}#action{padding:15px;font-size:17px}details{margin-top:16px;font-size:14px}summary{cursor:pointer;font-weight:650}footer{flex-wrap:wrap;padding:20px 0 36px}a{color:#4637b8}dialog{width:min(440px,94%);max-height:90dvh;color:inherit}dialog::backdrop{background:#10193399}dialog p{margin:12px 0}#slip{font:15px/1.65 monospace;border-block:2px dashed #bac1cf;padding:15px 0;margin:16px 0}.price{font-size:27px;font-weight:bold}label{display:block;font-weight:600}
+@media(max-width:750px){.hero,.grid{display:block}.hero label{margin-top:12px}.hero,section{padding:16px}section{margin-bottom:12px}.stats{gap:5px}.stats button{font-size:12px;padding:8px 5px;text-align:center}.stats strong{font-size:19px}#jobs{display:flex;overflow:auto;gap:8px;padding-bottom:4px}.job{min-width:215px}.steps span{font-size:11px}header{padding:12px 0}.brand{font-size:18px}header button{font-size:13px;padding:9px}#desk{scroll-margin:8px}.row{flex-wrap:wrap}}
 </style>
-</head>
-<body>
-<header><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22"/></svg>JobTrack</div><span class="tag">Offline demo</span></header>
-<main>
-<div class="heading">
-  <div>
-    <h1>From drop-off to collection</h1>
-    <p class="intro">Choose your trade, then try a sample ticket. No sign-up or real payments.</p>
-  </div>
-  <div class="shop">
-    <label for="shop">Shop type</label>
-    <select id="shop">
+<header><b class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" role="img" aria-label="SY Technologies"><path d="M26 12V7H10L6 11V13L10 17H22L26 21V23L22 27H6V22"/></svg>
+ JobTrack</b><button id="reset">Reset demo</button></header>
+<main><div class="hero"><div><h1>Run the counter</h1><p>Book a sample job or pick a ticket below. Follow it through payment and handover.</p></div><label>Try your trade <select id="shop">
       <option value="tailor">Tailor or alterations</option>
       <option value="dry_cleaner">Dry cleaner</option>
       <option value="shoe_keys">Shoe repair and keys</option>
@@ -51,15 +34,13 @@ select{font:inherit;font-size:16px;color:#282154;background:white;border:1px sol
       <option value="sewing_machine" hidden>Sewing machine servicing</option>
       <option value="tandem" hidden>Tandem repair</option>
       <option value="site_work" hidden>EPOS and shopfitting</option>
-    </select>
-  </div>
-</div>
-<div class="grid">
-<section><div class="row"><h2>Sample jobs</h2><button class="minor" id="reset">Reset demo</button></div><div class="jobs" id="jobs"></div></section>
-<section class="ticket" aria-label="Selected ticket"><div id="detail" aria-live="polite" aria-atomic="true"></div><button class="primary" id="action"></button></section>
-</div>
-</main>
-<footer><a href="demo.html" id="download" download="JobTrack-demo.html" hidden>Save offline demo</a><span>Switching shop or reloading resets the sample jobs.</span><button class="minor" id="show">Founding Shop · 6 months for £60</button></footer>
+    </select></label></div>
+<div class="stats" id="stats"></div>
+<div class="grid"><section><div class="row"><h2 id="heading">All jobs</h2><button class="primary" id="add">＋ New job</button></div>
+<input id="search" type="search" placeholder="Find a name, item or ticket" aria-label="Search sample jobs"><div id="jobs"></div></section>
+<section id="desk"><div id="detail" aria-live="polite"></div><button class="primary" id="action"></button><details><summary>Job history</summary><ol id="history"></ol></details></section></div>
+<p class="muted" style="margin-top:16px">Sample data only. No payments or messages are sent. Switching trade or reloading clears your changes.</p></main>
+<footer><span>JobTrack by SY Technologies</span><a href="https://jobtrackapp.uk/">Explore JobTrack</a><a id="download" href="demo.html" download="JobTrack-demo.html">Save offline demo</a><button id="show">Founding Shop offer</button></footer>
 <dialog id="offer" aria-labelledby="title">
 <div class="eyebrow">Founding Shop · One place</div>
 <h2 id="title">Six months for one new shop</h2>
@@ -70,6 +51,15 @@ select{font:inherit;font-size:16px;color:#282154;background:white;border:1px sol
 <a class="primary" href="mailto:sy.technologies00@gmail.com?subject=JobTrack%20Founding%20Shop%20enquiry&amp;body=Is%20the%20six-month%20Founding%20Shop%20offer%20still%20available%3F">Ask about availability</a>
 <button class="minor" id="close">Back to demo</button>
 </dialog>
+
+<dialog id="new" aria-label="Book a sample job"><h2>Book a sample job</h2><p>Choose a sample item and set the price and deposit.</p><form id="book">
+<label>Item and work<select id="item"></select></label><div id="info" class="box"></div>
+<label>Due<select id="due"><option>Today</option><option>Tomorrow</option><option>Friday</option></select></label>
+<label>Price (£)<input required type="number" step=".01" min=".01" max="99999" id="price"></label>
+<label>Deposit (£)<input required type="number" step=".01" min="0" id="deposit"></label>
+<button class="primary">Book job &amp; view receipt</button><button type="button" id="cancel">Cancel</button></form></dialog>
+<dialog id="receipt" aria-label="Sample receipt"><div class="eyebrow">Sample receipt</div><div id="slip"></div><button id="back" class="primary">Back to ticket</button></dialog>
+<dialog id="payment" aria-label="Sample payment"><h2>Record a payment</h2><p id="amount"></p><button id="cash" class="primary">Record cash</button><button id="card">Record card</button><button id="dismiss">Cancel</button></dialog>
 <script>
 const $=id=>document.getElementById(id);
 // Each row is an example item, job, price, amount paid, intake field and value.
@@ -145,75 +135,77 @@ const shops={
 const onSite=()=>$('shop').value==='site_work';
 let labels;
 const money=v=>'£'+v.toFixed(2);
-let samples,selection,stage;
+
+let jobs,j,filter;
+const pair=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+function ticket(i,k){
+ const [item,work,total,paid,field,value]=shops[$('shop').value][i];
+ return {item,work,total,paid,field,value,id:'JT-'+(101+k),name:['Sam Lee','Aisha Khan','Jo Hill','Alex West','Mia Cole'][k%5],due:k===0?'Tomorrow':'Today',stage:0,log:[]}
+}
+function init(){
+ const id=location.hash.slice(1);
+ $('shop').value=Object.hasOwn(shops,id)?id:'tailor';
+ labels=['Received','In progress','Ready',onSite()?'Completed':'Collected'];
+ jobs=[0,1,2].map(i=>{const t=ticket(i,i);t.stage=i;t.log=['Booked · '+money(t.paid)+' paid',...labels.slice(1,i+1)];return t});
+ select(jobs[0],false)
+}
+function select(t,move=true){
+ j=t;filter=-1;$('search').value='';render();
+ if(move&&innerWidth<=750)$('desk').scrollIntoView()
+}
+function list(){
+ $('heading').textContent=filter<0?'All jobs':labels[filter];
+ const q=$('search').value.toLowerCase().trim();
+ $('jobs').replaceChildren();
+ for(const t of jobs){
+ if((filter>=0&&filter!==t.stage)||![t.item,t.name,t.work,t.id].join(' ').toLowerCase().includes(q))continue;
+ const b=document.createElement('button');b.className='job';b.setAttribute('aria-pressed',t===j);
+ b.innerHTML=`<div class="row"><small>${t.id}</small><span class="status s${t.stage}">${labels[t.stage]}</span></div><b>${t.item}</b><small>${t.name} · ${t.stage===3?'Paid': 'Due '+t.due.toLowerCase()}</small>`;
+ b.onclick=()=>select(t);$('jobs').append(b)
+ }
+ if(!$('jobs').children.length)$('jobs').textContent='No matching jobs. Clear the search or change the filter.'
+}
 function render(){
-  labels=['Received','In progress','Ready',onSite()?'Completed':'Collected'];
-  document.querySelector('h1').textContent=onSite()?'From booking to completion':'From drop-off to collection';
-  $('jobs').replaceChildren();
-  samples.forEach(([name,note],i)=>{
-    const b=document.createElement('button'),id='JT-'+(101+i);
-    b.className='job';
-    b.setAttribute('aria-pressed',String(selection===i));
-    b.setAttribute('aria-label',[id,name,labels[stage[i]]].join(', '));
-    b.innerHTML=`<div class="row"><small>${id}</small><span class="status s${stage[i]}">${labels[stage[i]]}</span></div>
-      <b>${name}</b><span class="muted">${note}</span>`;
-    b.onclick=()=>{selection=i;render();$('jobs').children[i].focus()};
-    $('jobs').append(b);
-  });
-  const [name,note,price,deposit,field,value]=samples[selection];
-  const n=stage[selection],paid=n===3?price:deposit,remaining=price-paid;
-  const hints=[
-    'The ticket is booked. Check the details and start the job.',
-    'Once the work is finished, mark the order ready for collection.',
-    remaining?'Take the balance and hand back the order. This payment is a simulation.':'Paid in full. Hand back the order to finish the job.',
-    'Collected and paid in full. Pick another job or reset the demo.'
-  ];
-  if(onSite()){
-    hints[1]='Once the work is finished, mark the job ready to sign off.';
-    hints[2]=remaining?'Take the balance and complete the job. This payment is a simulation.':'Paid in full. Mark the work complete to finish the job.';
-    hints[3]='Completed and paid in full. Pick another job or reset the demo.';
-  }
-  const buttons=[
-    'Start work','Mark ready',
-    remaining?'Simulate '+money(remaining)+' payment & '+(onSite()?'completion':'collection'):onSite()?'Mark work complete':'Mark collected',
-    stage.every(v=>v===3)?'Reset demo':'Next open job'
-  ];
-  $('detail').innerHTML=`<div class="row"><span class="eyebrow">Ticket JT-${101+selection}</span>
-      <span class="status s${n}">${labels[n]}</span></div>
-    <h2>${name}</h2><p class="muted">${note}</p>
-    <p class="intake"><span>${field}</span><strong>${value}</strong></p>
-    <div class="progress">${labels.map((l,i)=>'<span class="step '+(i<=n?'done':'')+'">'+l+'</span>').join('')}</div>
-    <dl>
-      <div class="row"><dt>Job price</dt><dd>${money(price)}</dd></div>
-      <div class="row"><dt>Paid</dt><dd>${money(paid)}</dd></div>
-      <div class="row total"><dt>Balance due</dt><dd>${money(remaining)}</dd></div>
-    </dl>
-    <p id="hint">${hints[n]}</p>`;
-  $('action').textContent=buttons[n];
+ $('stats').replaceChildren();
+ labels.forEach((l,i)=>{const b=document.createElement('button');b.innerHTML=`<strong>${jobs.filter(t=>t.stage===i).length}</strong>${l}`;b.setAttribute('aria-pressed',filter===i);b.onclick=()=>{filter=filter===i?-1:i;$('search').value='';render()};$('stats').append(b)});
+ list();
+ const n=j.stage,due=balance();
+ $('detail').innerHTML=`<div class="row"><span class="eyebrow">${j.id} · ${j.name}</span><button id="view">Receipt ↗</button></div>
+ <h2>${j.item}</h2><p>${j.work}</p>
+ <div class="steps">${labels.map((l,i)=>'<span class="'+(i<=n?'done':'')+'">'+l+'</span>').join('')}</div>
+ <div class="box"><small>${j.field}</small><b>${j.value}</b><small>Due · ${j.due}</small></div>
+ <dl>${[['Job price',j.total],['Paid',j.paid],['Balance due',due]].map(([l,v],i)=>`<div class="row ${i===2?'total':''}"><dt>${l}</dt><dd>${money(v)}</dd></div>`).join('')}</dl>
+ <p class="muted">${n===3?labels[3]+' and paid in full.':n===2&&!due?'Paid in full. Confirm the handover.':n===2?'Simulate payment before handover.':n===1?'Finished the work? Update the ticket.':'Check the intake details, then start work.'}</p>`;
+ $('view').onclick=receipt;
+ $('action').textContent=['Start work','Mark ready',due?'Record '+money(due)+' payment':onSite()?'Complete job':'Mark collected',jobs.some(t=>t.stage<3)?'Next open job':'Book another job'][n];
+ $('history').innerHTML=j.log.map(l=>'<li>'+l+'</li>').join('')
 }
-function reset(){
-  selection=0;
-  stage=samples.map((_,i)=>i);
-  render();
+function balance(){return Math.round((j.total-j.paid)*100)/100}
+function receipt(){
+ $('slip').innerHTML=`<h2>JobTrack</h2>${pair(j.id,labels[j.stage])}${pair(j.name,'Due '+j.due)}<p><b>${j.item}</b><br>${j.work}</p>${pair('Price',money(j.total))}${pair('Paid',money(j.paid))}${pair('Balance',money(balance()))}`;
+ $('receipt').showModal()
 }
-function chooseShop(){
-  const id=location.hash.slice(1);
-  $('shop').value=Object.prototype.hasOwnProperty.call(shops,id)?id:'tailor';
-  samples=shops[$('shop').value];
-  reset();
-}
-$('shop').onchange=()=>{location.hash=$('shop').value};
-window.addEventListener('hashchange',chooseShop);
 $('action').onclick=()=>{
-  if(stage[selection]<3)stage[selection]++;
-  else if(stage.every(v=>v===3))return reset();
-  else selection=stage.findIndex(v=>v<3);
-  render();
+ if(j.stage===3){const next=jobs.find(t=>t.stage<3);return next?select(next):$('add').click()}
+ if(j.stage===2&&balance()){ $('amount').textContent=j.id+' · '+money(balance())+' outstanding. Sample payment only.';return $('payment').showModal()}
+ j.log.push(labels[++j.stage]);filter=-1;render();if(j.stage===3)receipt()
 };
-$('reset').onclick=reset;
+for(const method of ['cash','card'])$(method).onclick=()=>{j.log.push(money(balance())+' paid by '+method);j.paid=j.total;$('payment').close();render()};
+function fill(){
+ const t=ticket(+$('item').value,jobs.length);
+ $('info').innerHTML=`<b>${t.name} · ${t.item}</b>${t.work}<br><small>${t.field} · ${t.value}</small>`;
+ $('price').value=t.total;$('deposit').value=t.paid;$('price').oninput()
+}
+$('price').oninput=()=>{$('deposit').max=$('price').value};
+$('add').onclick=()=>{$('item').innerHTML=shops[$('shop').value].map(([item],i)=>`<option value="${i}">${item}</option>`).join('');$('due').selectedIndex=0;fill();$('new').showModal()};
+$('item').onchange=fill;
+$('book').onsubmit=e=>{e.preventDefault();const t=ticket(+$('item').value,jobs.length);t.total=+$('price').value;t.paid=+$('deposit').value;t.due=$('due').value;t.log=['Booked · '+money(t.paid)+' paid'];jobs.unshift(t);$('new').close();select(t);receipt()};
+$('search').oninput=list;
+$('shop').onchange=()=>location.hash=$('shop').value;
+window.onhashchange=init;
+$('reset').onclick=init;
 $('download').hidden=location.protocol==='file:';
 $('show').onclick=()=>$('offer').showModal();
-$('close').onclick=()=>$('offer').close();
-chooseShop();
-</script>
-</body></html>
+for(const id of ['back','cancel','dismiss','close'])$(id).onclick=()=>$(id).closest('dialog').close();
+init();
+</script></body></html>
