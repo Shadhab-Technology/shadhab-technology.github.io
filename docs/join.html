@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
 <button type="button" id="copy" class="ghost">Copy my details instead</button>
 <p id="status" role="status" aria-live="polite"></p>
 </form>
-<p><small>Sending opens your email app with your answers filled in, addressed to <a href="mailto:shadhabtechnology@gmail.com">shadhabtechnology@gmail.com</a>. If your email app doesn't open, use "Copy my details" and paste them into an email or message to us. Nothing is stored on this page. See our <a href="privacy.html">privacy notice</a>.</small></p>
+<p><small>Sending opens your email app with your answers filled in, addressed to <a href="mailto:sy.technologies00@gmail.com">sy.technologies00@gmail.com</a>. If your email app doesn't open, use "Copy my details" and paste them into an email or message to us. Nothing is stored on this page. See our <a href="privacy.html">privacy notice</a>.</small></p>
 </main>
 <footer><div class="wrap">&copy; 2026 SY Technologies · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="index.html">Home</a></div></footer>
 <script>
@@ -159,13 +159,13 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.8rem;color:v
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (!ready()) return;
-    location.href = 'mailto:shadhabtechnology@gmail.com?subject=' + encodeURIComponent('JobTrack setup: ' + v('business')) + '&body=' + encodeURIComponent(details());
+    location.href = 'mailto:sy.technologies00@gmail.com?subject=' + encodeURIComponent('JobTrack setup: ' + v('business')) + '&body=' + encodeURIComponent(details());
     status.textContent = 'Your email app should open with your details. Press Send there to finish.';
   });
   document.getElementById('copy').addEventListener('click', function () {
     if (!ready()) return;
     navigator.clipboard.writeText(details()).then(function () {
-      status.textContent = 'Copied. Paste it into an email or message to shadhabtechnology@gmail.com.';
+      status.textContent = 'Copied. Paste it into an email or message to sy.technologies00@gmail.com.';
     }, function () { status.textContent = 'Could not copy. Please use Send my details.'; });
   });
 })();
