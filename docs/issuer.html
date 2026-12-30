@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-snfT/AASJ0ihDAppvBjGAl3VIeBkipR9Ghi/LDn/yzU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-zcuCfQTXOB0LTq2QH+Pa82t9bK/qqz2gW/ICLBQan6k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="JobTrack Owner">
-<title>JobTrack owner</title>
+<title>JobTrack MasterApp</title>
 <style>
 :root{--bg:#07080c;--surf:#11141b;--surf2:#181c25;--ink:#f4f1ea;--muted:#9aa0ad;--accent:#ff7a45;--accent2:#ff4f7b;--line:rgba(255,255,255,.08);--raise:#11141b;--bad:#ff5d6c;--ok:#3ddc97;--warn:#ffc145;--info:#6ea8ff;--grad:linear-gradient(135deg,#ff8a3d,#ff4f7b)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -91,15 +91,57 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 #search{border-radius:14px;padding-left:2.4rem;background:#0b0d13 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aa0ad' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat .85rem center}
 .back{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--accent)!important;width:auto!important;min-height:44px;padding:0!important;font-weight:650}
 .back::before{content:"‹ ";font-size:1.2rem}
+#vHome:not([data-tab=outreach]) [data-pane=outreach],#vHome:not([data-tab=revenue]) [data-pane=revenue]{display:none}
+#vHome{padding-bottom:3.5rem}
+.tabs{width:min(52rem,calc(100% - 12px));grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#12151df7}
+.tabs button{padding:3px 1px;min-width:0;font-size:.72rem;font-family:inherit;letter-spacing:0}
+.tabs button::before{font-size:1.18rem}
+.tabs button:focus-visible,summary:focus-visible,.hubLink:focus-visible{outline:2px solid var(--accent)}
+.metrics,.hubPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.65rem 0}
+.metrics button,.hubLine,.hubLink{font:inherit;color:var(--ink);background:var(--surf2);box-shadow:none;border:1px solid var(--line);display:block;text-align:left;padding:.8rem .9rem;overflow-wrap:anywhere;border-radius:14px;margin:0;line-height:1.35}
+.metrics b{font-weight:680;font-size:1.48rem;letter-spacing:-.04em;display:block;font-variant-numeric:tabular-nums}
+.metrics small,.hubLine small{display:block;font-size:.8rem;margin-top:.15rem}
+.hubLine{margin:.48rem 0;background:var(--surf);font-size:.94rem}
+.hubLine b{display:block}.hubLink,summary{color:#ffab83;font-weight:650;text-decoration:none;cursor:pointer}
+.hubLink{display:flex;align-items:center;justify-content:center;font-size:.9rem;text-align:center}
+.metrics button:hover,.hubLine:is(button):hover,.hubLink:hover{border-color:var(--accent)}
+dialog{color:var(--ink);background:var(--surf);border:1px solid #414653;border-radius:22px;padding:1.2rem;width:min(32rem,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+dialog::backdrop{background:#060810ce;backdrop-filter:blur(5px)}
+dialog textarea{width:100%}dialog h2{margin-top:1rem}
+#hubStamp,#backupHealth{display:block;margin:.65rem 0;line-height:1.4}
+#hubActions:empty{display:none}
+#leadRows,#aList,#moneyRows,.metrics{overflow-wrap:anywhere}
+#vHome .head{font-size:1.45rem;letter-spacing:-.035em}
+@media(max-width:580px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;bottom:env(safe-area-inset-bottom);border-radius:16px 16px 0 0}.tabs button{min-height:44px;gap:1px;font-size:.72rem}.tabs button::before{font-size:.95rem}main{padding-bottom:calc(7rem + env(safe-area-inset-bottom))}.tabs #goSettings{grid-column:span 2}.top .row button{padding:0 .58rem}.top .brand span{display:none}.top h1{font-size:1rem}}
+@media(min-width:900px){main:has(#vHome:not(.hidden)){max-width:64rem}#vHome[data-tab=today] [data-pane=today],#vHome[data-tab=outreach] [data-pane=outreach]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}#vHome .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}#hubOverview,#funnel,[data-pane=outreach]>.head{grid-column:1/-1}#vHome section{min-width:0}#aList,#list,#pList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}#aList>.dev,#list>.dev,#pList>.dev{min-width:0;overflow-wrap:anywhere}}
+#aList [hidden]{display:none!important}
+:is(dialog,#vHome) textarea{font:inherit}
+#vHome .head{text-transform:none;letter-spacing:-.025em;color:var(--ink)}
+#hubMetrics button:nth-child(3) b{color:var(--ok)}
+#hubMetrics button:nth-child(4) b{color:#ffad86}
+#hubMetrics button:nth-child(8) b{color:#a7c6ff}
+#hubMetrics button{position:relative}
+#hubMetrics button:after{content:"↗";position:absolute;right:.75rem;top:.6rem;font-size:.9rem;color:var(--muted)}
+#hubStamp{font-size:.8rem}
+#leadRows .hubLine small{overflow-wrap:anywhere}
+@media(max-width:580px){.tabs button{font-size:.75rem}.top .brand span{display:block;font-size:.68rem}.top .brand{gap:.4rem}.top .brand i{width:27px;height:27px}.top .row{gap:.3rem}.top .row button{font-size:.8rem}.metrics button{padding:.65rem .75rem}.metrics b{font-size:1.25rem}}
+@media(min-width:900px){
+ #hubActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+ #hubActions .hubLine{margin:0}
+ .tabs{bottom:1rem;border-radius:22px;box-shadow:0 5px 22px #000a}
+}
+
 </style>
 </head>
 <body>
 <main>
-<div class="top"><div class="brand"><i aria-hidden="true">J</i><div><h1>JobTrack owner</h1><span>Master view</span></div></div><div class="row"><button id="refresh" class="ghost hidden" aria-label="Refresh">↻ Refresh</button><button id="lockBtn" class="ghost hidden">Lock</button></div></div>
+<div class="top"><div class="brand"><i aria-hidden="true">J</i><div><h1>JobTrack</h1><span>MasterApp</span></div></div><div class="row"><button id="refresh" class="ghost hidden" aria-label="Refresh">↻ Refresh</button><button id="lockBtn" class="ghost hidden">Lock</button></div></div>
 
+<p id="masterReturn" class="hidden"><a href="/master" class="hubLink">‹ Server controls</a></p>
 <div id="vLoading"><p>Checking this phone…</p></div>
 
 <div id="vSetup" class="hidden">
+<section class="hidden" id="ownerOrigin"><h2>Already using the owner page?</h2><p>Your existing key stays in the browser where you set it up. Open that page first. Do not create another key.</p><a class="hubLink" href="https://shadhab-technology.github.io/issuer.html" target="_blank" rel="noopener noreferrer">Open hosted owner page ↗</a></section>
 <p>This page lives only on this phone. It keeps your signing key and your device list here, locked with your password. Your key and password are never sent anywhere, and anyone else who opens this address sees an empty page.</p>
 <p id="legacyNote" class="msg hidden">Your key is on this phone from the older page, but it isn't password-locked. Restore it once from your backup file below to lock it. Your older code history is brought across.</p>
 <p id="keyWarn" class="msg hidden">Already used JobTrack owner or the master app? Your key is saved where you set it up. Don't create a new one: move or restore it here.</p>
@@ -156,6 +198,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 
 <div id="vHome" class="hidden" data-tab="today">
 <div data-pane="today">
+<div id="hubOverview"><h2 class="head">Dashboard</h2><small id="hubStamp"></small><div id="hubMetrics" class="metrics"></div><div id="hubActions"></div></div>
 <section id="brief" class="brief" aria-live="polite">
 <small id="bDate"></small>
 <h2 id="bHead"></h2>
@@ -168,12 +211,13 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div id="alList"></div>
 </section>
 <section id="moveOut" class="hidden">
-<h2>This is the old copy</h2>
-<p>JobTrack owner now does everything in one place. Move your key and device list there. They stay locked with your password, and nothing is deleted here.</p>
+<h2>Use the hosted owner page</h2>
+<p>You can continue using this dashboard here. To use the hosted owner page instead, transfer your encrypted key and device list once. The originals stay here.</p>
 <button id="moveOpen">Move to the JobTrack owner page</button>
 <button id="moveCopy" class="ghost">Copy the move code instead</button>
 <p id="moveMsg" class="msg"></p>
 </section>
+<section><details><summary>Owner activity</summary><p>Actions recorded on this browser, newest first. Up to 2,000 entries.</p><div id="activityRows"></div></details></section>
 <section id="noteBox">
 <h2>Message Claude</h2>
 <p><small>Signed with this phone's key, so Claude knows it's really you. Kept 30 days. Don't put passwords or shop details here.</small></p>
@@ -216,7 +260,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <section id="accts" class="hidden">
 <h2>Shops</h2>
 <p><small id="aSummary"></small></p>
-<div id="aList"></div>
+<input id="shopSearch" type="search" aria-label="Find a shop" placeholder="Search by business, shop ID or device"><div id="aList"></div>
 <p><small>Shown: licence and account facts only (plan, days left, devices, app version, last seen). Not collected, to stay ICO fee-free: staff names, jobs, payments or customers.</small></p>
 <p id="acctMsg" class="msg"></p>
 <h2>Old shop data</h2>
@@ -224,16 +268,48 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <div id="purgeList"></div>
 </section>
 <section id="shops" class="hidden">
-<h2>Shops on your sync server</h2>
+<h2>Shops on your sync server</h2><a id="adminLink" class="hubLink hidden" target="_blank" rel="noopener noreferrer">More server controls ↗</a>
 <div class="stats"><div><b id="oJobs">0</b><small>open jobs</small></div><div><b id="oReady">0</b><small>ready to collect</small></div><div><b id="oOverdue">0</b><small>overdue</small></div></div>
 <p><small id="oSummary"></small></p>
 <div id="oList"></div>
 <p><small>Tap a shop to change its access, users, details or card payments.</small></p>
 </section>
 </div>
+<div data-pane="revenue">
+<h2 class="head">Revenue</h2>
+<div id="moneyRows"></div>
+<section><h2>Payment history</h2><p>Plan changes and confirmed invoices appear under each shop. Manual payments are recorded against the device. Estimates exclude refunds, discounts and processing fees.</p><a class="hubLink" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Reconcile in Stripe ↗</a></section>
+</div>
+<div data-pane="outreach">
+<h2 class="head">Outreach</h2>
+<div id="funnel" class="metrics"></div>
+<section><h2>Campaigns</h2>
+<div class="hubPair"><a class="hubLink" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=load" target="_blank" rel="noopener noreferrer">Load magazine ↗</a><a class="hubLink" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=fire" target="_blank" rel="noopener noreferrer">Review batch ↗</a></div>
+<p><small>Sending and Gmail opt-outs stay in the private campaign tool. Review every batch there. This tracker never sends mail. Import campaign results here. For new opt-outs, download the list and apply it in the campaign tool before sending.</small></p>
+<details><summary>Import prospects or campaign results</summary><p>Choose a campaign results JSON, a JobTrack prospects CSV or a file with Business, Email, Stage and Follow-up columns. Matching addresses are merged. Opt-outs take priority.</p>
+<input type="file" id="leadFile" accept=".csv,.json,text/csv,application/json" aria-label="Prospect CSV"><button id="loadLeads" class="ghost">Import contacts</button></details><button class="ghost" id="blockExport">Download opt-outs</button><p id="campaignInfo" role="status"></p></section>
+<section><h2>Prospects</h2><div class="hubPair"><input id="leadSearch" placeholder="Search prospects" aria-label="Search prospects"><select id="leadFilter" aria-label="Filter prospects"><option value="">All stages</option><option value="due">Due today or overdue</option></select></div>
+<button id="leadNew">Add prospect</button><p class="msg" id="leadMsg" role="status"></p><div id="leadRows"></div><button id="leadMore" class="ghost hidden">Show more</button></section>
+</div>
+<dialog id="leadEditor" aria-labelledby="leadTitle">
+<form id="leadForm"><h2 id="leadTitle">Prospect</h2>
+<label>Business<input id="leadName" required maxlength="120"></label>
+<label>Email<input id="leadEmail" required type="email" maxlength="254"></label>
+<label>Stage<select id="leadStage"></select></label>
+<label>Next follow-up<input id="leadDue" type="date"></label>
+<label>Notes<textarea rows="3" id="leadNotes" maxlength="1500"></textarea></label>
+<p id="leadError" role="alert"></p>
+<div class="bar"><button>Save prospect</button><button type="button" id="leadCancel" class="ghost">Cancel</button></div></form></dialog>
+<dialog id="shopEditor" aria-labelledby="profileTitle">
+<h2 id="profileTitle"></h2><p id="planInfo"></p>
+<label>Business contact<input id="hubContact" maxlength="200" placeholder="Name, phone or email"></label>
+<label>Internal notes<textarea id="hubNotes" rows="3" maxlength="2000"></textarea></label>
+<div class="bar"><button id="profileSave">Save details</button><button id="profileClose" class="ghost">Close</button></div><p id="profileMsg" role="status"></p>
+<h2>Device controls</h2><div id="profileDevices"></div><h2>Activity and support</h2><div id="profileEvents"></div>
+</dialog>
 <p id="homeMsg" class="msg"></p>
 </div>
-<nav id="tabs" class="tabs hidden" aria-label="Main"><button id="tabToday" data-icon="☀">Today<span id="tbToday" class="badge hidden"></span></button><button id="tabProblems" data-icon="⚑">Problems<span id="tbProblems" class="badge hidden"></span></button><button id="tabDevices" data-icon="▤">Devices</button><button id="tabShops" data-icon="⌂">Shops</button><button id="goSettings" data-icon="⚙">Settings</button></nav>
+<nav id="tabs" class="tabs hidden" aria-label="Main"><button id="tabToday" data-icon="☀">Dashboard<span id="tbToday" class="badge hidden"></span></button><button id="tabShops" data-icon="⌂">Shops</button><button id="tabDevices" data-icon="▤">Devices</button><button id="tabRevenue" data-icon="£">Revenue</button><button id="tabOutreach" data-icon="↗">Outreach</button><button id="tabProblems" data-icon="⚑">Support<span id="tbProblems" class="badge hidden"></span></button><button id="goSettings" data-icon="⚙">Settings</button></nav>
 
 <div id="vAdd" class="hidden">
 <section>
@@ -369,7 +445,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 <p><small>Your list lives only on this phone. Save a backup after adding devices, next to your key backup. Phones can clear website data, so this matters.</small></p>
 <label for="sPass">Your password</label>
 <input id="sPass" type="password" autocomplete="current-password">
-<button id="exportList">Download device list backup</button>
+<button id="exportList">Download device list backup</button><small id="backupHealth"></small><p>Includes encrypted contacts, notes, prospects and owner activity. Keep the separate key backup too.</p>
 <button id="exportServer" class="ghost">Download check-in service backup</button>
 <button id="exportKey" class="ghost">Download key backup</button>
 <label for="importFile">Bring back a device list backup</label>
@@ -2881,12 +2957,22 @@ var JT = (function () {
     show("lockBtn", !!S);
     show("tabs", !!S && ["vLoading", "vSetup", "vLock"].indexOf(name) < 0);
     document.querySelectorAll("#tabs button").forEach(function (b) { b.classList.toggle("on", name === "vSettings" ? b.id === "goSettings" : name === "vHome" && b.id === "tab" + tab.charAt(0).toUpperCase() + tab.slice(1)); });
+    document.querySelectorAll("#tabs button").forEach(b=>{if(b.classList.contains("on"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
     window.scrollTo(0, 0);
   }
 
-  async function save() {
-    vault.devices = await seal(S.aes, enc(S.devices));
-    await store("readwrite", function (s) { return s.put(vault, "vault"); });
+  var writeQueue = Promise.resolve();
+  function save() {
+    var sessionOwner=S, target=vault;
+    // Serialise writes so a slower device refresh cannot overwrite a later edit.
+    writeQueue=writeQueue.catch(()=>{}).then(async function(){
+      if(vault!==target)return;
+      const [devices,workspace]=await Promise.all([seal(sessionOwner.aes,enc(sessionOwner.devices)),seal(sessionOwner.aes,enc(sessionOwner.hub||blankHub()))]);
+      if(vault!==target)return;
+      target.devices=devices;target.workspace=workspace;
+      await store("readwrite",s=>s.put(target,"vault"));
+    });
+    return writeQueue;
   }
 
   function legacyHistory() {
@@ -2968,8 +3054,10 @@ var JT = (function () {
   // here only once its password has opened it.
   var HOME = "https://shadhab-technology.github.io", MOVE_MAX = 1500000;
   function moveCode() {
-    var v = { format: vault.format, version: vault.version, salt: vault.salt, iterations: vault.iterations, pub: vault.pub, key: vault.key, devices: vault.devices, safe: vault.safe };
-    return b64url(enc({ vault: v, reg: regUrl(), srv: srvUrl() || location.origin }));
+    var v = { format: vault.format, version: vault.version, salt: vault.salt, iterations: vault.iterations, pub: vault.pub, key: vault.key, devices: vault.devices, safe: vault.safe, workspace:vault.workspace };
+    var payload=b64url(enc({ vault: v, reg: regUrl(), srv: srvUrl() || location.origin }));
+    if(payload.length>MOVE_MAX) { msg("moveMsg","This workspace is too large for a link. Use Settings to export the encrypted device list and key, then restore both on the other phone.",true); return ""; }
+    return payload;
   }
   function readMove(code) {
     code = String(code || "").trim(); var at = code.indexOf("#move="); if (at >= 0) code = code.slice(at + 6);
@@ -2977,7 +3065,7 @@ var JT = (function () {
     var o = dec(JT.unb64(code.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/"))), v = o.vault;
     var sealed = function (s) { return s && typeof s.iv === "string" && typeof s.data === "string"; };
     if (v.format !== "jobtrack-owner-vault" || v.version !== 1 || typeof v.salt !== "string" || typeof v.pub !== "string" || !(v.iterations >= 100000 && v.iterations <= 5000000) || !sealed(v.key) || !sealed(v.devices) || (v.safe && !sealed(v.safe))) throw new Error("bad");
-    var clean = { format: v.format, version: 1, salt: v.salt, iterations: v.iterations, pub: v.pub, key: v.key, devices: v.devices }; if (v.safe) clean.safe = v.safe;
+    var clean = { format: v.format, version: 1, salt: v.salt, iterations: v.iterations, pub: v.pub, key: v.key, devices: v.devices }; if (v.safe) clean.safe = v.safe; if(v.workspace && sealed(v.workspace))clean.workspace=v.workspace;
     return { vault: clean, reg: httpsOnly(o.reg), srv: httpsOnly(o.srv) };
   }
   function httpsOnly(u) { return typeof u === "string" && /^https:\/\/[^\s\/]+$/.test(u) ? u : ""; }
@@ -2989,10 +3077,10 @@ var JT = (function () {
     return true;
   }
   $("moveIn").onclick = function () { takeMove($("moveCode").value); };
-  $("moveOpen").onclick = function () { if (S) window.open(HOME + "/issuer.html#move=" + moveCode(), "_blank", "noopener"); };
+  $("moveOpen").onclick = function () { var code=S && moveCode(); if(code) window.open(HOME + "/issuer.html#move=" + code, "_blank", "noopener"); };
   $("moveCopy").onclick = async function () {
     if (!S) return;
-    try { await navigator.clipboard.writeText(moveCode()); msg("moveMsg", "Copied. Open the JobTrack owner page and paste it under Move your key from the old app."); }
+    try { var code=moveCode(); if(!code)return; await navigator.clipboard.writeText(code); msg("moveMsg", "Copied. Open the JobTrack owner page and paste it under Move your key from the old app."); }
     catch (e) { msg("moveMsg", "Couldn't copy. Use the Move button instead.", true); }
   };
 
@@ -3068,7 +3156,7 @@ var JT = (function () {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
       }
       pkcs8.fill(0);
-      S = { aes: aes, priv: priv, opener: opener, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [] };
+      S = { aes: aes, priv: priv, opener: opener, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [], hub:vault.workspace ? dec(await unseal(aes,vault.workspace)) : blankHub() };
       localStorage.removeItem("jobtrack-owner-fails"); localStorage.removeItem("jobtrack-owner-wait");
       $("unlockPass").value = ""; msg("lockMsg", "");
       afterUnlock();
@@ -3146,6 +3234,12 @@ var JT = (function () {
 
   function lock() {
     stopScan();
+    for (const id of ["leadEditor","shopEditor"]) if($(id).open) $(id).close();
+    serverShops=[]; accountsView=null; activeProfile=null; editingLead=null; reportsLoaded=false; fetchedAt=0;
+    ["aList","aSummary","bsLines","purgeList","activityRows","leadRows","hubMetrics","hubActions","moneyRows","profileTitle","profileDevices","profileEvents","planInfo","funnel","resetMsg","remoteMsg","leadMsg","hubStamp","backupHealth","bsShops","bsPaying","bsMrr","bHead","bSub"].forEach(id=>$(id).replaceChildren());
+    $("bsDl").onclick=null; $("leadFile").value=""; $("leadFilter").value="";
+    show("accts",false);show("bstats",false);
+    $("safeList").replaceChildren();$("dQr").removeAttribute("src");$("dUQr").removeAttribute("src");$("campaignInfo").textContent="";$("purgeSummary").textContent="";$("adminLink").removeAttribute("href");tab="today";$("vHome").dataset.tab=tab;
     S = null; current = null; session = ""; shopId = ""; controls = []; prefill = null;
     $("shAccess").innerHTML = ""; $("shTitle").textContent = ""; $("shExtra").textContent = ""; show("shLinkBox", false);
     document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea").forEach(function (i) { i.value = ""; });
@@ -3163,15 +3257,18 @@ var JT = (function () {
   });
   // A Home Screen app resumes from memory and never reloads itself, so look for a newer published page whenever it comes
   // back, and reload only while locked with nothing typed (data and PIN live in IndexedDB/localStorage and survive a reload).
+  var reloading=false;
   async function checkUpdate() {
-    if (S || pendingAdd || pendingMove || moving || !navigator.onLine) return;
+    if(reloading || document.visibilityState==="hidden")return;
+    if (S || pendingAdd || pendingMove || moving || !navigator.onLine || location.protocol === "file:") return;
     if ([].some.call(document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea"), function (i) { return i.value; })) return;
     try {
       var lm = (await fetch(location.pathname, { method: "HEAD", cache: "no-store" })).headers.get("last-modified");
       if (!lm || !(Date.parse(lm) > Date.parse(document.lastModified) + 1000) || sessionStorage.getItem("jt-reloaded") === lm) return;
-      sessionStorage.setItem("jt-reloaded", lm); // one try per published version, so a stale cache can't cause a reload loop
-      await fetch(location.pathname, { cache: "reload" }); // refresh the browser's copy so the reload gets the new page
-      location.reload();
+ // one try per published version, so a stale cache can't cause a reload loop
+      const refreshed = await fetch(location.pathname, { cache: "reload" }); if(!refreshed.ok)return; await refreshed.arrayBuffer(); // refresh the browser's copy so the reload gets the new page
+      if(S || document.visibilityState==="hidden" || Array.from(document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea")).some(i=>i.value))return;
+      sessionStorage.setItem("jt-reloaded",lm); reloading=true; location.reload();
     } catch (e) { /* offline: try again next time */ }
   }
   var idle;
@@ -3189,13 +3286,14 @@ var JT = (function () {
     return "JobTrack " + ts + "." + b64url(sig);
   }
   async function refreshOnline(quiet) {
-    var url = regUrl(); if (!url || !S) return;
+    var owner=S,url = regUrl(); if (!url || !S) return;
     if (!quiet) msg("homeMsg", "Checking…");
     try {
       var res = await fetch(url + "/devices", { headers: { authorization: await regAuth("list") }, cache: "no-store" });
       if (res.status === 401) throw new Error("The check-in service didn't accept this phone's key. Check its OWNER_PUBLIC_KEY.");
       if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
       var online = (await res.json()).devices || [], found = 0;
+      if(owner!==S)return;
       online.forEach(function (o) {
         var shop; try { shop = JT.normaliseShopId(o.shop); } catch (e) { return; }
         var d = S.devices.find(function (x) { return x.shop === shop; });
@@ -3204,7 +3302,7 @@ var JT = (function () {
           codes: o.codes && typeof o.codes === "object" ? { DEV: o.codes.DEV, OWNER: o.codes.OWNER, STAFF: o.codes.STAFF, locked: o.codes.locked === true } : null };
         if (d.online.version) d.appVersion = d.online.version;
       });
-      await save(); await refreshReports(); renderHome(); refreshAccounts();
+      await save(); if(owner!==S)return; await refreshReports(); if(owner!==S)return; if(!$("vHome").classList.contains("hidden"))renderHome(); refreshAccounts();
       msg("homeMsg", online.length + " device" + (online.length === 1 ? "" : "s") + " checked in" + (found ? ", " + found + " new added to your list." : "."));
     } catch (e) { if (S) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
@@ -3225,6 +3323,7 @@ var JT = (function () {
   // ---- shops: each account by business name, its devices and who manages them (owner) or not (staff)
   var SHOP_TYPES = {"tailor": "Tailor or alterations", "dry_cleaner": "Dry cleaner", "shoe_keys": "Shoe repair and keys", "phone_repair": "Phone or computer repair", "plumbing": "Plumbing or heating", "bike_repair": "Bike repair", "upholstery": "Upholstery", "curtains_blinds": "Curtains and blinds", "watch_repair": "Watch repair", "dressmaker": "Dressmaking and bridal", "laundry": "Laundry and ironing", "other": "Other business"};
   async function refreshAccounts() {
+    var owner=S;
     var url = regUrl(); if (!url || !S) return;
     try {
       var res = await fetch(url + "/accounts", { headers: { authorization: await regAuth("accounts") }, cache: "no-store" });
@@ -3236,12 +3335,14 @@ var JT = (function () {
         var p = await openFacts(accts[i].profile), f = await openFacts(accts[i].facts);
         accts[i].name = p.name || ""; accts[i].type = p.type || ""; accts[i].area = f.area || ""; accts[i].heard = f.heard || "";
       }
-      renderAccounts(accts); renderStats(accts); refreshPurge(openFacts);
-    } catch (e) { show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
+      if(!S || S!==owner)return;
+      accountsView=accts; fetchedAt=Date.now(); overview();
+      renderAccounts(accts); $("shopSearch").oninput(); renderStats(accts); refreshPurge(openFacts);
+    } catch (e) { if(!S||S!==owner)return; accountsView=null; overview();show("bstats",false);show("accts", true); $("aList").innerHTML = ""; $("aSummary").textContent = "Couldn't load shops from the check-in service."; }
   }
   // ---- what the daily run deletes, or would delete, for shops whose plan ended (worker/registry/src/purge.js)
   async function refreshPurge(openFacts) {
-    var box = $("purgeList");
+    var owner=S, box = $("purgeList");
     try {
       var res = await fetch(regUrl() + "/purge", { headers: { authorization: await regAuth("purge") }, cache: "no-store" });
       if (!res.ok) throw new Error();
@@ -3255,22 +3356,24 @@ var JT = (function () {
         card.appendChild(el("p", "rep", when + ". Holds " + r.names + " device name(s) and " + r.payments + " card payment record(s)."));
         cards.push(card);
       }
-      box.replaceChildren.apply(box, cards);
+      if(owner!==S)return; box.replaceChildren.apply(box, cards);
       $("purgeSummary").textContent = (data.on ? "Deleting is on." : "Report only: nothing is deleted yet.") + (rows.length ? "" : " No shop data to list.");
-    } catch (e) { box.innerHTML = ""; $("purgeSummary").textContent = "Couldn't load the old shop data list."; }
+    } catch (e) { if(owner!==S)return; box.innerHTML = ""; $("purgeSummary").textContent = "Couldn't load the old shop data list."; }
   }
   // ---- problem reports from shops (Settings → Report a problem); the text is the shop's own words
   var reports = [], KINDS = { app: "The app", printer: "Printer or receipts", sync: "Backup or other devices", payments: "Payments", access: "Licence or access code", other: "Something else" };
   async function refreshReports() {
+    var owner=S;
     var url = regUrl(); if (!url || !S) return;
     try {
       var res = await fetch(url + "/reports", { headers: { authorization: await regAuth("reports") }, cache: "no-store" });
       if (!res.ok) throw new Error();
-      reports = ((await res.json()).reports || []).filter(function (r) { return r && /^\d{10,16}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(r.id); });
+      var received=await res.json();if(owner!==S)return;
+      reports = (received.reports || []).filter(function (r) { return r && /^\d{10,16}-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(r.id); });
       for (var i = 0; i < reports.length; i++) {
         if (reports[i].sealed) reports[i].text = await JT.openReport(S.opener, reports[i].sealed).catch(function () { return "(Couldn't unlock this report with this phone's key.)"; });
       }
-      reports.sort(function (a, b) { return b.at - a.at; });
+      if(owner!==S)return; reportsLoaded=true; reports.sort(function (a, b) { return b.at - a.at; });
       msg("pMsg", "");
     } catch (e) { msg("pMsg", "Couldn't load problem reports.", true); }
   }
@@ -3293,7 +3396,7 @@ var JT = (function () {
         try {
           var res = await fetch(regUrl() + "/reports/" + r.id, { method: "DELETE", headers: { authorization: await regAuth("report-done:" + r.id) } });
           if (!res.ok) throw new Error();
-          reports = reports.filter(function (x) { return x.id !== r.id; }); renderHome();
+          record(r.shop,"Resolved support report · "+(KINDS[r.kind]||"Other")); reports = reports.filter(function (x) { return x.id !== r.id; }); renderHome();
         } catch (e) { done.disabled = false; msg("pMsg", "Couldn't mark it done. Try again.", true); }
       };
       bar.appendChild(done); card.appendChild(bar); box.appendChild(card);
@@ -3355,12 +3458,13 @@ var JT = (function () {
       card.appendChild(el("b", null, String(a.name || "No business name yet").slice(0, 60)));
       card.appendChild(el("span", null, (SHOP_TYPES[a.type] || "Type not set") + (a.area ? " · " + String(a.area).slice(0, 4) : "") + " · " + account + " · " + (a.devices || []).length + (a.max ? " of " + a.max : "") + " device" + ((a.devices || []).length === 1 ? "" : "s") + (a.held ? " · " + a.held + " place" + (a.held === 1 ? "" : "s") + " held after a removal" : "")));
       var p = a.plan || {}, left = (p.until || 0) - now, days = Math.ceil(left / DAY), isTrial = p.status === "trialing";
-      if (left > 0) { if (isTrial) trial++; else paying++; if (days <= 7) ending++; }
+      if (left > 0) { if (isTrial) trial++; else if(planState(a)==="Paying") paying++; if (days <= 7) ending++; }
       var chips = el("div");
-      chips.appendChild(el("span", "chip " + (!p.until || left <= 0 ? "due" : days <= 7 ? "warn" : "ok"), !p.status ? "No plan yet" : (isTrial ? "Free trial" : "Paid") + (left > 0 ? " · " + days + (days === 1 ? " day" : " days") + " left (to " + fmt(p.until - 1) + ")" : " · ended " + (p.until ? fmt(p.until - 1) : ""))));
+      chips.appendChild(el("span", "chip " + (!p.until || left <= 0 ? "due" : days <= 7 ? "warn" : "ok"), !p.status ? "No plan yet" : (isTrial ? "Free trial" : planState(a)) + (left > 0 ? " · " + days + (days === 1 ? " day" : " days") + " left (to " + fmt(p.until - 1) + ")" : " · ended " + (p.until ? fmt(p.until - 1) : ""))));
       var joined = Math.min.apply(null, (a.devices || []).map(function (d) { return d.joined || Infinity; }));
       chips.appendChild(document.createTextNode(" " + (joined !== Infinity ? "Signed up " + fmt(joined) + " · " : "") + (a.emailChecked ? "Email checked" : "Email not checked")));
       card.appendChild(chips);
+      var details=el("button","ghost small","Shop profile"); details.onclick=()=>profile(a);card.appendChild(details);
       (a.devices || []).forEach(function (d) {
         var shop = String(d.shop || "").slice(0, 11), row = el("div"), owner = d.manager === true, holder = shop === account;
         row.appendChild(el("span", "chip " + (owner ? "ok" : ""), owner ? "Owner" : "Staff"));
@@ -3389,8 +3493,8 @@ var JT = (function () {
     var top = function (o, names) { return Object.keys(o).sort(function (x, y) { return o[y] - o[x] || x.localeCompare(y); }).map(function (k) { return (names ? names[k] || k : k) + " " + o[k]; }).join(", ") || "none yet"; };
     list.forEach(function (a) {
       var p = a.plan || {}, live = (p.until || 0) > now, t = SHOP_TYPES[a.type] || "Type not set";
-      if (!p.status) none++; else if (!live) ended++; else if (p.status === "trialing") trial++; else paying++;
-      types[t] = types[t] || [0, 0]; types[t][0]++; if (live && p.status !== "trialing") types[t][1]++;
+      if (!p.status) none++; else if (!live) ended++; else if (p.status === "trialing") trial++; else if(planState(a)==="Paying") paying++; else ended++;
+      types[t] = types[t] || [0, 0]; types[t][0]++; if (planState(a)==="Paying") types[t][1]++;
       devs += (a.devices || []).length;
       tally(areas, a.area); tally(heard, a.heard); tally(cancels, p.cancelReason);
       var j = Math.min.apply(null, (a.devices || []).map(function (d) { return d.joined || Infinity; }));
@@ -3433,7 +3537,7 @@ var JT = (function () {
       var body = await res.json().catch(function () { return {}; });
       if (body.error === "account_holder") throw new Error("That device holds the shop's account, so it stays the owner.");
       if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
-      msg("acctMsg", role ? "Changed to " + role + "." : "Removed. It goes read-only at its next check-in.");
+      record(account,shop+(role?" changed to "+role:" removed")); msg("acctMsg", role ? "Changed to " + role + "." : "Removed. It goes read-only at its next check-in.");
       refreshAccounts();
     } catch (e) { msg("acctMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
@@ -3469,12 +3573,12 @@ var JT = (function () {
     return "JobTrack " + ts + "." + b64url(sig);
   }
   async function refreshServer(quiet) {
-    var url = srvUrl(); show("shops", !!url && !!S); if (!url || !S) return;
+    var owner=S, url = srvUrl(); show("shops", !!url && !!S); if (!url || !S) return;
     try {
       var res = await fetch(url + "/v1/owner/overview", { headers: { authorization: await signed("jobtrack-owner:1:", "overview") }, cache: "no-store" });
       if (res.status === 401) throw new Error("Your sync server didn't accept this phone's key. Set JOBTRACK_OWNER_PUBLIC_KEY on it to your public key.");
       if (!res.ok) throw new Error("Sync server error " + res.status + ".");
-      renderServer((await res.json()).businesses || []);
+      const reply=await res.json();if(S!==owner || srvUrl()!==url)return;serverShops=reply.businesses||[];renderServer(serverShops);
     } catch (e) { if (S && !quiet) msg("homeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach your sync server.", true); else if (S) $("oSummary").textContent = "Couldn't load the sync server overview."; }
   }
   function renderServer(list) {
@@ -3561,7 +3665,7 @@ var JT = (function () {
     var put = function (suspended, end) {
       return shopRun(async function () {
         await admin("/v1/master/access/" + scope + "/" + encodeURIComponent(id), "PUT", { suspended: suspended, endDate: end || null, plan: plan.value, label: c.label || "", expectedRevision: c.revision });
-        await loadShop(b); msg("shMsg", "Saved. Connected devices follow it at their next check, usually within a minute."); window.scrollTo(0, 0);
+        record(b.id,(suspended?"Suspended ":"Updated access for ")+scope+" "+id); await loadShop(b); msg("shMsg", "Saved. Connected devices follow it at their next check, usually within a minute."); window.scrollTo(0, 0);
       });
     };
     var saveB = el("button", "ghost", "Save access"); saveB.onclick = function () { put(c.suspended, date.value); }; more.appendChild(saveB);
@@ -3571,7 +3675,7 @@ var JT = (function () {
   }
   $("shSave").onclick = function () { shopRun(async function () {
     var r = await admin("/v1/master/businesses/" + encodeURIComponent(shopId) + "/profile", "PUT", { expectedRevision: shopRev, profile: { name: $("shName").value.trim(), address: $("shAddress").value.trim(), phone: $("shPhone").value.trim(), footer: $("shFooter").value.trim() } });
-    shopRev = r.revision; $("shTitle").textContent = r.profile.name; msg("shMsg", "Saved. Refresh business details on the shop's device before printing."); window.scrollTo(0, 0); refreshServer(true);
+    record(shopId,"Saved business details"); shopRev = r.revision; $("shTitle").textContent = r.profile.name; msg("shMsg", "Saved. Refresh business details on the shop's device before printing."); window.scrollTo(0, 0); refreshServer(true);
   }); };
   $("shFill").onclick = function () {
     var line = $("shPaste").value.split(/\r?\n/).find(function (l) { return l.trim().indexOf("JOBTRACK-SETUP ") === 0; }), d;
@@ -3584,7 +3688,7 @@ var JT = (function () {
   };
   $("shInvite").onclick = function () { shopRun(async function () {
     var r = await admin("/v1/master/businesses/" + encodeURIComponent(shopId) + "/stripe-invite", "POST", prefill ? { prefill: prefill } : {});
-    $("shLink").value = r.url; show("shLinkBox", true); msg("shMsg", "Setup link ready at the bottom. Send it to the shop's owner.");
+    record(shopId,"Created card setup link"); $("shLink").value = r.url; show("shLinkBox", true); msg("shMsg", "Setup link ready at the bottom. Send it to the shop's owner.");
   }); };
   $("shShare").onclick = async function () {
     var url = $("shLink").value;
@@ -3595,19 +3699,234 @@ var JT = (function () {
   $("saveSrv").onclick = function () {
     var v = $("srvUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the server's https address, with nothing after the name.", true);
-    if (v) localStorage.setItem(SRV_KEY, v); else localStorage.removeItem(SRV_KEY);
+    if(srvUrl()!==v){serverShops=[];session="";$("oList").replaceChildren();$("oSummary").textContent="";} if (v) localStorage.setItem(SRV_KEY, v); else localStorage.removeItem(SRV_KEY);
     msg("setMsg", v ? "Saved. Your shops overview shows on the home screen." : "Sync server overview turned off on this phone.");
   };
   $("refresh").onclick = function () { refreshOnline(false); refreshServer(false); };
   $("saveReg").onclick = function () {
     var v = $("regUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the Worker's https address, with nothing after the name.", true);
-    localStorage.setItem(REG_KEY, v);
+    accountsView=null; reportsLoaded=false; reports=[]; $("aList").replaceChildren(); show("accts",false);show("bstats",false); localStorage.setItem(REG_KEY, v);
     msg("setMsg", v ? "Saved. Devices that check in will show on your list." : "Check-ins turned off on this phone.");
   };
 
   // ---- home
-  var tab = "today";
+  // Owner-only workspace. Kept separate from device records for older clients.
+  var serverShops=[], accountsView = null, fetchedAt = 0, activeProfile, editingLead, limitRows = 40;
+  function blankHub() { return { leads: [], profiles: {}, events: [], backups: {} }; }
+  function hub() { return S.hub || (S.hub = blankHub()); }
+  function when(t) { return new Date(t).toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short"}); }
+  function dayKey() { return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/London" }); }
+  function logAction(id, action) {
+    if (!S) return;
+    hub().events.unshift({at:Date.now(), id:String(id || ""), action:action});
+    hub().events.length = Math.min(2000,hub().events.length);
+  }
+  function record(id, action) {
+    if (!S) return;
+    logAction(id, action);
+    save().catch(function(){ if(S) msg("homeMsg","Could not save the activity log. Check available storage.",true); });
+  }
+  function line(box,title,detail,click) {
+    var row = el(click ? "button" : "div","hubLine");
+    row.appendChild(el("b",null,title));
+    if (detail) row.appendChild(el("small",null,detail));
+    if (click) {row.type="button"; row.onclick=click;}
+    box.appendChild(row); return row;
+  }
+  function metric(box,label,count,click) {
+    var b=el("button"); b.appendChild(el("b",null,count)); b.appendChild(el("small",null,label));
+    b.onclick=click; box.appendChild(b);
+  }
+  function planState(a) {
+    var p=a.plan||{};
+    if (p.paymentDue || ["past_due","unpaid","incomplete"].includes(p.status)) return "Payment due";
+    if (!p.status) return "No plan";
+    if (p.status==="canceled" || p.status==="cancelled") return "Cancelled";
+    if (p.status==="paused") return "Paused";
+    if (!(p.until>Date.now())) return "Ended";
+    return p.status==="trialing" ? "Free trial" : p.status==="active" ? "Paying" : "Check plan";
+  }
+  function firstJoin(a) { return Math.min(...a.devices.map(d=>d.joined||Infinity)); }
+  function planText(a) {
+    var p=a.plan||{};
+    return planState(a)+(p.until ? " · "+(p.until>Date.now()?"until ":"ended ")+new Date(p.until-1).toLocaleDateString("en-GB") : "");
+  }
+  function feed(box,items,max) {
+    box.replaceChildren();
+    items.slice().sort((a,b)=>b.at-a.at).slice(0,max).forEach(x=>line(box,x.action,when(x.at)+(x.id?" · "+x.id:"")));
+    if(!box.childElementCount) box.appendChild(el("p",null,"No activity recorded yet."));
+  }
+  function reminder(l,today=dayKey()) {return l.due && l.due<=today && !["Won","Closed","Unsubscribed"].includes(l.stage);}
+  function overview() {
+    if(!S) return;
+    var a=accountsView||[], now=Date.now(), n=accountsView!==null;
+    const server=httpsOnly(srvUrl());
+    show("adminLink",!!server);
+    if(server)$("adminLink").href=server+"/master";else $("adminLink").removeAttribute("href");
+    var due=a.filter(x=>planState(x)==="Payment due"), trial=a.filter(x=>planState(x)==="Free trial");
+    var ending=trial.filter(x=>x.plan.until<=now+7*DAY), fresh=a.filter(x=>firstJoin(x)>=now-7*DAY && firstJoin(x)<=now);
+    var today=dayKey(), leads=hub().leads, tasks=leads.filter(l=>reminder(l,today)), stats=businessStats(a,now);
+    var box=$("hubMetrics"), actions=$("hubActions"), money=$("moneyRows");
+    box.replaceChildren(); actions.replaceChildren(); money.replaceChildren();
+    var go=t=>()=>setTab(t), val=x=>n?x:"—";
+    metric(box,"Shops",val(a.length),go("shops")); metric(box,"Paying",val(stats.paying),go("revenue"));
+    metric(box,"Monthly estimate",val("£"+stats.mrr),go("revenue")); metric(box,"Free trials",val(trial.length),go("revenue"));
+    metric(box,"New in 7 days",val(fresh.length),go("shops")); metric(box,"Payment issues",val(due.length),go("revenue"));
+    metric(box,"Open reports",regUrl()&&!reportsLoaded?"—":reports.length,go("problems"));
+    metric(box,"Follow-ups due",tasks.length,()=>filterLeads("due"));
+    $("hubStamp").textContent=n?"Accounts updated "+when(fetchedAt):regUrl()?"Waiting for account data":"Connect the registry in Settings to see live figures.";
+    if(n) {
+      line(money,"£"+stats.mrr+" estimated per month",stats.paying+" active paid plans · "+trial.length+" on trial · "+due.length+" payment issues");
+      var attention=new Set(due);
+      var sorted=[...a].sort((x,y)=>Number(attention.has(y))-Number(attention.has(x))||((x.plan||{}).until||Infinity)-((y.plan||{}).until||Infinity));
+      sorted.forEach(x=>line(money,x.name||x.account,planText(x),()=>profile(x)));
+    } else line(money,"No account data yet",$("hubStamp").textContent);
+    if(tasks.length) line(actions,tasks.length+(tasks.length===1?" follow-up due":" follow-ups due"),"Review prospects",()=>filterLeads("due"));
+    due.concat(ending).forEach(x=>line(actions,x.name||x.account,planText(x),()=>profile(x)));
+    if(fresh.length) line(actions,"Recent registrations",fresh.map(x=>x.name||x.account).slice(0,4).join(" · "),go("shops"));
+    var last=hub().backups.devices;
+    $("backupHealth").textContent=last?"Device list and workspace export requested "+when(last):"No device list export recorded on this browser.";
+    if(leads.length)line(actions,"Outreach · "+leads.length+(leads.length===1?" prospect":" prospects"),leads.filter(x=>x.stage==="Replied").length+" at reply stage · "+leads.filter(x=>x.stage==="Won").length+" won",go("outreach"));
+    const deviceAlerts=alertsFor(S.devices,Object.fromEntries(S.devices.map(d=>[d.shop,remaining(d,now)])),now);
+    if(deviceAlerts.length)line(actions,"Device alerts · "+deviceAlerts.length,deviceAlerts[0].why,()=>$("alerts").scrollIntoView({block:"center"}));
+    if(!last || now-last>7*DAY) line(actions,"Check your backup",$("backupHealth").textContent,()=>$("goSettings").click());
+    $("backupHealth").textContent+=" · Service export "+(hub().backups.service?when(hub().backups.service):"not recorded")+" · Key export "+(hub().backups.key?when(hub().backups.key):"not recorded");
+    if(tab==="today" && $("activityRows").parentNode.open)feed($("activityRows"),hub().events,2000);
+    renderLeads();
+  }
+  function profile(a) {
+    activeProfile=a;
+    var id=a.account, p=hub().profiles[id]||{}, rows=$("profileDevices"), events=hub().events.filter(x=>x.id===id||a.devices.some(d=>d.shop===x.id));
+    $("profileTitle").textContent=a.name||id; $("planInfo").textContent=id+" · "+planText(a);
+    $("hubContact").value=p.contact||""; $("hubNotes").value=p.notes||""; msg("profileMsg","");
+    rows.replaceChildren();
+    const serverMatch=serverShops.find(b=>(b.devices||[]).some(d=>d.shopId && a.devices.some(x=>x.shop===d.shopId)));
+    if(serverMatch)line(rows,"Business and staff access",serverMatch.name,()=>{$("shopEditor").close();openShop(serverMatch);});
+    a.devices.forEach(function(d){
+      var local=S.devices.find(x=>x.shop===d.shop);
+      line(rows,d.name||d.shop,(d.manager?"Owner":"Staff")+" · "+d.shop+(local?" · Manage →":" · Awaiting check-in"),local?()=>{$("shopEditor").close();openDevice(d.shop);}:null);
+      if(d.joined) events.push({at:d.joined,id:d.shop,action:"Device joined"});
+      if(local) {
+        Object.keys(local.paid||{}).forEach(m=>events.push({at:local.paid[m],id:d.shop,action:"Marked paid for "+m}));
+        local.codes.forEach(c=>events.push({at:c.at,id:d.shop,action:"Monthly code for "+c.month}));
+      }
+      reports.filter(r=>r.shop===d.shop).forEach(r=>events.push({at:r.at,id:d.shop,action:"Open report · "+(KINDS[r.kind]||"Other")+" · "+String(r.text||"").slice(0,500)}));
+    });
+    ((a.plan||{}).history||[]).forEach(x=>events.push({at:x.at,action:x.label}));
+    feed($("profileEvents"),events,200);
+    if(!$("shopEditor").open) $("shopEditor").showModal();
+  }
+  $("profileClose").onclick=()=>$("shopEditor").close();
+  $("profileSave").onclick=async function(){
+    var id=activeProfile.account;
+    hub().profiles[id]={contact:$("hubContact").value.trim(),notes:$("hubNotes").value.trim()};
+    logAction(id,"Updated contact or notes");
+    try{await save();if(S){overview();msg("profileMsg","Saved in this browser’s encrypted workspace.");}}
+    catch(e){msg("profileMsg","Could not save. Keep this window open and try again.",true);}
+  };
+  $("shopSearch").oninput=function(){
+    var q=this.value.toLowerCase().trim();
+    Array.from($("aList").children).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));
+  };
+  const stages=["Prospect","Sent","Replied","Demo requested","Won","Closed","Unsubscribed"];
+  stages.forEach(x=>{for(var id of ["leadStage","leadFilter"]) $(id).add(new Option(x,x));});
+  function filterLeads(stage) { $("leadFilter").value=stage; $("leadSearch").value=""; limitRows=40; setTab("outreach"); $("leadSearch").scrollIntoView({block:"center"}); }
+  function renderLeads(){
+    var today=dayKey(), leads=hub().leads, box=$("funnel"), list=$("leadRows"), q=$("leadSearch").value.trim().toLowerCase(), stage=$("leadFilter").value;
+    box.replaceChildren(); list.replaceChildren();
+    $("campaignInfo").textContent=leads.filter(x=>x.sent||["Sent","Replied"].includes(x.stage)).length+" contacted · "+leads.filter(x=>x.stage==="Unsubscribed").length+" opted out in this tracker";
+    metric(box,"Prospects in tracker",leads.length,()=>filterLeads(""));
+    ["Sent","Replied","Demo requested","Won","Unsubscribed"].forEach(s=>metric(box,s,leads.filter(x=>x.stage===s).length,()=>filterLeads(s)));
+    metric(box,"Due",leads.filter(l=>reminder(l,today)).length,()=>filterLeads("due"));
+    metric(box,"Won / all leads",leads.length?Math.round(100*leads.filter(x=>x.stage==="Won").length/leads.length)+"%":"—",()=>filterLeads("Won"));
+    var found=leads.filter(x=>(!stage||(stage==="due"?reminder(x,today):x.stage===stage))&&(x.name+" "+x.email).toLowerCase().includes(q))
+      .sort((x,y)=>(x.due||"9999").localeCompare(y.due||"9999")||x.name.localeCompare(y.name));
+    found.slice(0,limitRows).forEach(x=>line(list,x.name,x.stage+" · "+x.email+(x.due?" · "+x.due:""),()=>editLead(x)));
+    if(!found.length) list.appendChild(el("p",null,leads.length?"No matching prospects.":"Add your first prospect or import a CSV."));
+    show("leadMore",found.length>limitRows);
+  }
+  $("leadFilter").onchange=$("leadSearch").oninput=()=>{limitRows=40;renderLeads();};
+  $("leadMore").onclick=()=>{limitRows+=40;renderLeads();};
+  function editLead(x){
+    editingLead=x; $("leadName").value=x?.name||""; $("leadEmail").value=x?.email||""; $("leadEmail").readOnly=!!x;
+    $("leadStage").value=x?.stage||stages[0]; $("leadStage").disabled=x?.stage==="Unsubscribed";
+    $("leadDue").value=x?.due||""; $("leadNotes").value=x?.notes||""; msg("leadError","");
+    $("leadEditor").showModal();
+  }
+  $("leadNew").onclick=()=>editLead(null); $("leadCancel").onclick=()=>$("leadEditor").close();
+  $("leadForm").onsubmit=async function(e){
+    e.preventDefault();
+    var email=$("leadEmail").value.trim().toLowerCase(),stage=$("leadStage").value;
+    if(!editingLead && hub().leads.some(l=>l.email===email))return msg("leadError","That address is already in the tracker.",true);
+    var x={email,name:$("leadName").value.trim(),stage,due:["Unsubscribed","Closed","Won"].includes(stage)?"":$("leadDue").value,notes:$("leadNotes").value};
+    if(!x.name)return msg("leadError","Enter the business name.",true);
+    if(stage==="Unsubscribed" && editingLead?.stage!=="Unsubscribed" && !confirm("Block this address permanently in the tracker? Apply the downloaded opt-out file to Gmail before sending."))return;
+    if(editingLead)Object.assign(editingLead,x);else {hub().leads.push(x);editingLead=x;}
+    logAction("Outreach",x.name+" · "+stage);
+    try{await save(); if(S){$("leadEditor").close();$("leadFilter").value="";$("leadSearch").value="";overview();msg("leadMsg","Saved.");}}
+    catch(e){msg("leadError","Save failed. Try again.",true);}
+  };
+  function csvRows(text){
+    var rows=[],row=[],cell="",quote=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(c==='"'){if(quote&&text[i+1]==='"'){cell+='"';i++;}else quote=!quote;}
+      else if(!quote&&c===','){row.push(cell.trim());cell="";}
+      else if(!quote&&(c==='\n'||c==='\r')){row.push(cell.trim());if(row.some(Boolean))rows.push(row);cell="";row=[];}
+      else cell+=c;
+    }
+    if(quote)throw Error("Unclosed quote in CSV.");
+    row.push(cell.trim());if(row.some(Boolean))rows.push(row);return rows;
+  }
+  $("loadLeads").onclick=async function(){
+    var owner=S,f=$("leadFile").files[0];if(!f||f.size>5000000)return msg("leadMsg","Choose a CSV or campaign JSON under 5 MB.",true);
+    try{
+      var raw=await f.text(), campaign=/\.json$/i.test(f.name), rows;
+      if(S!==owner)return;
+      if(campaign){
+        var incoming=JSON.parse(raw);
+        if(incoming.format!=="jobtrack-campaign-v1"||!Array.isArray(incoming.rows)||incoming.rows.some(r=>!Array.isArray(r)||r.length!==4||r.some(v=>typeof v!=="string")))throw Error("Invalid campaign file.");
+        rows=[["Business","Email","Stage","Sent"],...incoming.rows];
+      }else rows=csvRows(raw);
+      var headers=(rows.shift()||[]).map(x=>x.toLowerCase());
+      var emailAt=headers.findIndex(x=>["email","published email","email address"].includes(x)), nameAt=headers.findIndex(x=>["name","business","shop"].includes(x));
+      if(emailAt<0||nameAt<0||!rows.length)throw Error("Include Business and Email columns and at least one record.");
+      var data=new Map(hub().leads.map(x=>[x.email,{...x}])), count=0, invalid=0;
+      rows.forEach(r=>{
+        var email=(r[emailAt]||"").toLowerCase(), name=(r[nameAt]||"").slice(0,120);
+        if(!name||!/^\S+@\S+\.\S+$/.test(email)||email.length>254){invalid++;return;}
+        var old=data.get(email), stage=(r[headers.indexOf("stage")]||"").toLowerCase(),due=r[headers.indexOf("follow-up")]||"";
+        var next=stages.find(s=>s.toLowerCase()===stage);
+        if(/stop|blocked|unsub|opt.?out|do.not.contact|bounce|suppress/i.test(stage)||old?.stage==="Unsubscribed")next="Unsubscribed";
+        if(stage&&!next){invalid++;return;}
+        if(campaign && old && next!=="Unsubscribed" && (["Won","Closed"].includes(old.stage) || stages.indexOf(next)<stages.indexOf(old.stage))) next=old.stage;
+        var sent=r[headers.indexOf("sent")]||old?.sent||"";
+        var item={name,email,sent,stage:next||old?.stage||"Prospect",due:/^\d{4}-\d\d-\d\d$/.test(due)?due:old?.due||"",notes:old?.notes||""};
+        if(["Unsubscribed","Closed","Won"].includes(item.stage))item.due="";
+        data.set(email,item);count++;
+      });
+      if(!count)throw Error("No valid rows. Check the email addresses and stages.");
+      if(owner!==S||!confirm("Merge "+count+" rows into this encrypted tracker? "+invalid+" skipped. No messages will be sent."))return;
+      hub().leads=[...data.values()];logAction("Outreach","Imported "+count+" rows");await save();
+      if(S===owner){overview(); $("leadFile").value="";msg("leadMsg","Imported "+count+" rows · "+invalid+" skipped.");}
+    }catch(e){msg("leadMsg",e.message||"Import failed.",true);}
+  };
+
+  $("blockExport").onclick=function(){
+    var emails=hub().leads.filter(l=>l.stage==="Unsubscribed").map(l=>l.email);
+    if(!emails.length)return msg("campaignInfo","There are no opt-outs to export.");
+    if(!confirm("Download "+emails.length+" private addresses for the campaign block list? Delete the file after importing it."))return;
+    download("JobTrack-opt-outs.json",{format:"jobtrack-opt-outs-v1",emails});
+    record("Outreach","Exported "+emails.length+" opt-outs");
+    msg("campaignInfo","Apply this file in the private campaign tool before reviewing your next batch.");
+  };
+
+  $("activityRows").parentNode.ontoggle=function(){if(S&&this.open)feed($("activityRows"),hub().events,2000);};
+  // Recalculate reminders when an unlocked browser comes back into view.
+  document.addEventListener("visibilitychange",()=>{ if(S&&!document.hidden)overview(); });
+
+  var tab = "today", reportsLoaded=false;
   function renderHome() {
     views("vHome");
     var month = ukMonth(0), q = $("search").value.trim().toLowerCase();
@@ -3617,7 +3936,7 @@ var JT = (function () {
     S.devices.forEach(function (d) { rem[d.shop] = remaining(d, now); });
     $("sSoon").textContent = active.filter(function (d) { var s = rem[d.shop].sort; return s > 0 && s <= 7 * DAY; }).length;
     $("sDue").textContent = active.filter(function (d) { return rem[d.shop].sort <= 0; }).length;
-    renderBrief(active, rem, month);
+    renderBrief(active, rem, month); overview();
     $("sDoneLbl").textContent = active.filter(function (d) { return lastCodeMonth(d) >= month; }).length + " of " + active.length + " have a code made for " + monthName(month) + ".";
     var list = $("list"); list.innerHTML = "";
     var sorted = S.devices.slice().sort(function (a, b) {
@@ -3644,9 +3963,9 @@ var JT = (function () {
   document.querySelectorAll(".back").forEach(function (b) { b.onclick = function () { stopScan(); msg("homeMsg", ""); renderHome(); }; });
   $("goAdd").onclick = function () { ["aShop", "aName", "aContact"].forEach(function (i) { $(i).value = ""; }); msg("addMsg", ""); views("vAdd"); };
   $("goBulk").onclick = function () { $("bMonth").value = ukMonth(+new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" }).format(new Date()) >= 20 ? 1 : 0); $("bList").innerHTML = ""; msg("bulkMsg", ""); views("vBulk"); };
-  function setTab(t) { tab = t; $("vHome").dataset.tab = t; msg("homeMsg", ""); renderHome(); }
-  ["today", "problems", "devices", "shops"].forEach(function (t) { $("tab" + t.charAt(0).toUpperCase() + t.slice(1)).onclick = function () { setTab(t); }; });
-  $("goSettings").onclick = function () { $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); msg("safeMsg", ""); views("vSettings"); renderSafe(); };
+  function setTab(t) { stopScan(); tab = t; $("vHome").dataset.tab = t; msg("homeMsg", ""); renderHome(); }
+  ["today", "problems", "devices", "shops", "outreach", "revenue"].forEach(function (t) { $("tab" + t.charAt(0).toUpperCase() + t.slice(1)).onclick = function () { setTab(t); }; });
+  $("goSettings").onclick = function () { overview(); $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); msg("safeMsg", ""); views("vSettings"); renderSafe(); };
 
   // ---- add
   async function addFromScan(shop, v) {
@@ -3777,12 +4096,12 @@ var JT = (function () {
   $("dMonth").onchange = renderDevice;
   $("dSave").onclick = async function () {
     var d = dev(); d.found = false; d.name = $("dName").value.trim().slice(0, 80); d.contact = $("dContact").value.trim().slice(0, 120); d.notes = $("dNotes").value.trim().slice(0, 500);
-    await save(); $("dTitle").textContent = d.name || "Unnamed device"; msg("devMsg", "Saved.");
+    logAction(d.shop,"Updated device details"); await save(); $("dTitle").textContent = d.name || "Unnamed device"; msg("devMsg", "Saved.");
   };
   $("dWeb").onchange = async function () { dev().web = $("dWeb").checked; await save(); };
   $("dPaid").onchange = async function () {
     var d = dev(), month = $("dMonth").value; if (!month) return;
-    if ($("dPaid").checked) d.paid[month] = Date.now(); else delete d.paid[month];
+    logAction(d.shop,($("dPaid").checked?"Marked paid ":"Removed paid mark ")+month); if ($("dPaid").checked) d.paid[month] = Date.now(); else delete d.paid[month];
     await save(); renderDevice();
   };
   // Pause/resume the card subscription this device pays with. Resolves to a message; throws if billing wasn't changed.
@@ -3803,7 +4122,7 @@ var JT = (function () {
     var d = dev();
     if (!d.paused && !confirm("Pause " + (d.name || d.shop) + "? Its card subscription stops charging.")) return;
     try { var m = await setBilling(d, !d.paused); } catch (e) { msg("devMsg", e.message, true); return; }
-    d.paused = !d.paused; await save(); renderDevice(); msg("devMsg", m);
+    d.paused = !d.paused; logAction(d.shop,d.paused?"Paused device":"Resumed device"); await save(); renderDevice(); msg("devMsg", m);
   };
   $("dDelete").onclick = async function () {
     var d = dev();
@@ -3816,7 +4135,7 @@ var JT = (function () {
         if (!res.ok) throw new Error();
       } catch (e) { msg("devMsg", "Not removed: couldn't reach the check-in service, so it could still renew online. Try again when online." + note, true); return; }
     }
-    S.devices = S.devices.filter(function (x) { return x.shop !== d.shop; }); await save(); renderHome(); msg("homeMsg", "Removed." + note, !!note);
+    logAction(d.shop,"Removed device"); S.devices = S.devices.filter(function (x) { return x.shop !== d.shop; }); await save(); renderHome(); msg("homeMsg", "Removed." + note, !!note);
   };
 
   // Online approval: the device gets 7-day licences at each check-in until the date set here, and ending it stops
@@ -3838,7 +4157,7 @@ var JT = (function () {
       if (data.error === "pass_active") return msg("passMsg", "Temporary access is already active. Wait until it expires before issuing another pass.", true);
       if (res.status === 409) return msg("passMsg", "Check that this is the registered primary device and it has completed its device check.", true);
       if (!res.ok || !/^[0-9]{5}$/.test(data.code) || data.until !== until) throw new Error();
-      msg("passMsg", "Pass " + data.code + " for " + d.shop + " expires " + new Date(until).toLocaleString() + ".");
+      record(d.shop,"Issued temporary pass"); msg("passMsg", "Pass " + data.code + " for " + d.shop + " expires " + new Date(until).toLocaleString() + ".");
     } catch (e) {
       if (S === owner && current === d.shop) msg("passMsg", "Could not issue a pass. Check your connection and try again.", true);
     } finally { this.disabled = false; }
@@ -3850,7 +4169,7 @@ var JT = (function () {
       var res = await fetch(regUrl() + "/devices/" + d.shop + "/access?until=" + until + (d.web ? "&web=1" : ""), { method: "PUT", headers: { authorization: await regAuth("access:" + d.shop + ":" + until + (d.web ? ":web" : "")) } });
       if (res.status === 409) throw new Error("This device hasn't registered its key yet. Open JobTrack on it while it's online, then try again.");
       if (!res.ok) throw new Error("Check-in service error " + res.status + ".");
-      msg("codeMsg", until ? "Approved. The device picks up a 7-day licence at its next check-in and renews until " + new Date(until - 1).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) + "." : "Online approval ended. The device's current licence runs out within 7 days, then it goes read-only straight away (no grace period).");
+      record(d.shop,until?"Approved online access":"Ended online approval"); msg("codeMsg", until ? "Approved. The device picks up a 7-day licence at its next check-in and renews until " + new Date(until - 1).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }) + "." : "Online approval ended. The device's current licence runs out within 7 days, then it goes read-only straight away (no grace period).");
     } catch (e) { msg("codeMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   }
   $("dApprove").onclick = function () { var month = $("dMonth").value || ukMonth(0); setOnlineAccess(dev(), JT.monthEnd(month)); };
@@ -3858,7 +4177,7 @@ var JT = (function () {
 
   async function makeCode(d, month) {
     var code = await JT.sign(S.priv, d.shop, month, Date.now());
-    d.codes.push({ month: month, at: Date.now(), code: code });
+    logAction(d.shop,"Issued monthly licence "+month); d.codes.push({ month: month, at: Date.now(), code: code });
     if (d.codes.length > 36) d.codes = d.codes.slice(-36);
     await save();
     return code;
@@ -3893,7 +4212,7 @@ var JT = (function () {
     show("dUResult", false);
     try {
       var chal = JT.normaliseChallenge($("dChal").value), code = await JT.signUnlock(S.priv, current, chal);
-      $("dChal").value = chal.slice(0, 4) + "-" + chal.slice(4); $("dUCode").value = code; $("dUQr").src = qrData(code);
+      record(current,"Created lock removal code"); $("dChal").value = chal.slice(0, 4) + "-" + chal.slice(4); $("dUCode").value = code; $("dUQr").src = qrData(code);
       show("dUResult", true); msg("unlockMsg", "Lock removal code for " + current + ". Scan or paste it on that SUNMI.");
     } catch (e) { msg("unlockMsg", e.message || "Couldn't make the code.", true); }
   };
@@ -3908,7 +4227,7 @@ var JT = (function () {
     try {
       var res = await fetch(regUrl() + "/devices/" + current + "/passcode-reset?role=" + role, { method: "PUT", headers: { authorization: await regAuth("preset:" + current + ":" + role) } }), r = await res.json();
       if (!res.ok) throw new Error("Couldn't send the reset (" + (r.error || res.status) + ").");
-      msg("remoteMsg", "Reset sent. The " + label + " goes the next time " + current + " connects (it waits up to " + r.days + " days).");
+      record(current,"Queued "+role+" passcode reset"); msg("remoteMsg", "Reset sent. The " + label + " goes the next time " + current + " connects (it waits up to " + r.days + " days).");
     } catch (e) { msg("remoteMsg", e.message || "Couldn't reach the check-in service.", true); }
   };
   $("dReset").onclick = async function () {
@@ -3917,7 +4236,7 @@ var JT = (function () {
     try {
       var res = await fetch(regUrl() + "/devices/" + current + "/passcode-reset", { method: "POST", headers: { authorization: await regAuth("passreset:" + current) } }), r = await res.json();
       if (!res.ok) throw new Error(r.error === "not_on_account" ? "This device hasn't set up a shop account yet." : "Couldn't make the code (" + (r.error || res.status) + ").");
-      msg("resetMsg", "Reset code for " + current + ": " + r.code.slice(0, 3) + " " + r.code.slice(3) + ". Works once, for " + r.minutes + " minutes.");
+      record(current,"Issued owner reset code"); msg("resetMsg", "Reset code for " + current + ": " + r.code.slice(0, 3) + " " + r.code.slice(3) + ". Works once, for " + r.minutes + " minutes.");
     } catch (e) { msg("resetMsg", e.message || "Couldn't reach the check-in service.", true); }
   };
   $("dUCopy").onclick = function () { navigator.clipboard.writeText($("dUCode").value).then(function () { msg("unlockMsg", "Copied."); }); };
@@ -4028,8 +4347,9 @@ var JT = (function () {
       msg("setMsg", "Preparing…");
       var c = await checkPassword(); c.pkcs8.fill(0);
       var salt = crypto.getRandomValues(new Uint8Array(16)), aes = await derive(c.pass, salt, ITER);
-      var sealed = await seal(aes, enc(S.devices));
-      download("jobtrack-device-list-" + new Date().toISOString().slice(0, 10) + ".json", { format: "jobtrack-device-list-backup", version: 1, salt: JT.b64(salt), iterations: ITER, iv: sealed.iv, data: sealed.data });
+      var sealed = await seal(aes, enc(S.devices)), workspace=await seal(aes,enc(hub()));
+      download("jobtrack-device-list-" + new Date().toISOString().slice(0, 10) + ".json", { format: "jobtrack-device-list-backup", version: 1, salt: JT.b64(salt), iterations: ITER, iv: sealed.iv, data: sealed.data, workspace });
+      hub().backups.devices=Date.now(); record("Backup","Requested device and workspace export"); overview();
       $("sPass").value = ""; msg("setMsg", "Device list backup downloaded (" + S.devices.length + " devices). It opens with your password.");
     } catch (e) { msg("setMsg", e.message || "Couldn't make the backup.", true); }
   };
@@ -4044,7 +4364,7 @@ var JT = (function () {
       var data = await res.json(), salt = crypto.getRandomValues(new Uint8Array(16)), aes = await derive(c.pass, salt, ITER);
       var sealed = await seal(aes, enc(data));
       download("jobtrack-service-backup-" + new Date().toISOString().slice(0, 10) + ".json", { format: "jobtrack-service-backup", version: 1, salt: JT.b64(salt), iterations: ITER, iv: sealed.iv, data: sealed.data });
-      $("sPass").value = ""; msg("setMsg", "Check-in service backup downloaded (" + data.kv.length + " licence records, " + data.accounts.length + " account records). It opens with your password.");
+      hub().backups.service=Date.now(); record("Backup","Requested service export"); overview(); $("sPass").value = ""; msg("setMsg", "Check-in service backup downloaded (" + data.kv.length + " licence records, " + data.accounts.length + " account records). It opens with your password.");
     } catch (e) { msg("setMsg", (e && e.message && !/fetch/i.test(e.message)) ? e.message : "Couldn't reach the check-in service.", true); }
   };
   $("exportKey").onclick = async function () {
@@ -4052,7 +4372,7 @@ var JT = (function () {
       msg("setMsg", "Preparing…");
       var c = await checkPassword();
       download("jobtrack-licence-key-backup.json", await JT.wrapKey(c.pkcs8, c.pass)); c.pkcs8.fill(0);
-      $("sPass").value = ""; msg("setMsg", "Key backup downloaded. It opens with your password.");
+      hub().backups.key=Date.now();record("Backup","Requested key export");overview(); $("sPass").value = ""; msg("setMsg", "Key backup downloaded. It opens with your password.");
     } catch (e) { msg("setMsg", e.message || "Couldn't make the backup.", true); }
   };
   $("importList").onclick = async function () {
@@ -4063,6 +4383,16 @@ var JT = (function () {
       var aes = await derive($("sPass").value, JT.unb64(b.salt), b.iterations), list;
       try { list = dec(await unseal(aes, b)); } catch (e) { throw new Error("Wrong password for that backup."); }
       if (!Array.isArray(list)) throw new Error("That backup is damaged.");
+      if(b.workspace){
+        const incoming=dec(await unseal(aes,b.workspace));
+        if(!Array.isArray(incoming.leads)||!Array.isArray(incoming.events)||!incoming.profiles)throw Error("Invalid workspace backup.");
+        const contacts=new Map(hub().leads.map(x=>[x.email,x]));
+        for(const x of incoming.leads)if(!contacts.has(x.email)||x.stage==="Unsubscribed")contacts.set(x.email,x);
+        hub().leads=[...contacts.values()];
+        hub().profiles={...incoming.profiles,...hub().profiles};
+        hub().events=Array.from(new Map([...incoming.events,...hub().events].map(x=>[JSON.stringify(x),x])).values()).sort((a,b)=>b.at-a.at).slice(0,2000);
+        logAction("Backup","Merged encrypted workspace");
+      }
       var added = 0;
       list = list.filter(function (x) { try { x.shop = JT.normaliseShopId(x && x.shop); return true; } catch (e) { return false; } }).map(function (x) {
         var d = newDevice(x.shop, String(x.name || ""), String(x.contact || ""));
@@ -4088,10 +4418,12 @@ var JT = (function () {
   $("copyPub").onclick = function () { navigator.clipboard.writeText("jobtrack.licencePublicKey=" + vault.pub).then(function () { msg("setMsg", "Copied."); }); };
   $("wipe").onclick = async function () {
     if (!confirm("Remove your key and device list from this phone? Only do this if you have both backup files.")) return;
-    await store("readwrite", function (s) { s.delete("main"); return s.delete("vault"); });
+    await writeQueue.catch(()=>{}); await store("readwrite", function (s) { s.delete("main"); return s.delete("vault"); });
     vault = null; S = null; lock(); show("legacyNote", false); views("vSetup"); msg("setupMsg", "Removed from this phone.");
   };
 
+  show("masterReturn",location.pathname==="/master/codes");
+  show("ownerOrigin",location.pathname==="/master/codes");
   load().then(checkUpdate);
 })();
 </script>
