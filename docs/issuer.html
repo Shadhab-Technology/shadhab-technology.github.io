@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-o5GTLzpw40grgVRBK35l6RrnIInMiCBYbcHhqid8QTY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-gl7BukLRmCTzHiUNGoxFCuaFr9Di6FB81KBP4u8U5mI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="JobTrack Owner">
 <title>JobTrack MasterApp</title>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#07080c;--surf:#11141b;--surf2:#181c25;--ink:#f4f1ea;--muted:#9aa0ad;--accent:#ff7a45;--accent2:#ff4f7b;--line:rgba(255,255,255,.08);--raise:#11141b;--bad:#ff5d6c;--ok:#3ddc97;--warn:#ffc145;--info:#6ea8ff;--grad:linear-gradient(135deg,#ff8a3d,#ff4f7b)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -172,7 +173,7 @@ dialog textarea{width:100%}dialog h2{margin-top:1rem}
 
 <div id="vLock" class="hidden">
 <section>
-<h2>Locked</h2>
+<h2>Locked</h2><button hidden id="faceOpen" type="button">Unlock with Face ID or passkey</button><p role="status" id="faceError"></p>
 <div id="pinBox" class="hidden">
 <label for="unlockPin">PIN</label>
 <input id="unlockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">
@@ -444,7 +445,7 @@ dialog textarea{width:100%}dialog h2{margin-top:1rem}
 <button class="ghost back">Back to devices</button>
 </div>
 
-<div id="vSettings" class="hidden">
+<div id="vSettings" class="hidden"><section id="facePanel" hidden><h2>Face ID or passkey</h2><div id="faceSetup"><p>Confirm with your device to unlock here. It may offer Face ID, fingerprint or device passcode. Keep your usual sign-in for recovery.</p><label>Current dashboard password<input id="faceSecret" type="password" autocomplete="off"></label><button type="button" id="faceEnable">Enable Face ID or passkey</button></div><button type="button" hidden id="faceOff">Disable passkey unlock here</button><p role="status" id="faceStatus"></p></section>
 <section>
 <h2>Back up your device list</h2>
 <p><small>Your list lives only on this phone. Save a backup after adding devices, next to your key backup. Phones can clear website data, so this matters.</small></p>
@@ -2956,6 +2957,7 @@ var JT = (function () {
   var vault = null, S = null, pendingAdd = null, current = null, pendingMove = null, moving = null;
 
   function views(name) {
+    if (!S && vault && !["vLoading","vSetup","vLock"].includes(name)) name = "vLock";
     msg("passMsg", "");
     $("passUntil").value = "";
     ["vLoading", "vSetup", "vLock", "vHome", "vAdd", "vDevice", "vShop", "vBulk", "vSettings"].forEach(function (v) { show(v, v === name); });
@@ -3090,6 +3092,7 @@ var JT = (function () {
   };
 
   function afterUnlock() {
+    poke();
     if (pendingAdd) { var p = pendingAdd; pendingAdd = null; return addFromScan(p.shop, p.v); }
     renderHome();
     refreshOnline(true);
@@ -3103,6 +3106,7 @@ var JT = (function () {
   }
 
   $("create").onclick = async function () {
+    const attempt = lockGeneration;
     var pass = $("newPass").value;
     if (pass.length < 12) return msg("setupMsg", "Use a password of at least 12 characters.", true);
     if (!confirm("Create a brand new key? Devices built with your current key won't accept its codes.")) return;
@@ -3113,6 +3117,7 @@ var JT = (function () {
       download("jobtrack-licence-key-backup.json", await JT.wrapKey(pkcs8, pass));
       $("newPass").value = "";
       await createVault(pkcs8, pass);
+      if (attempt !== lockGeneration || document.hidden) return lock();
       msg("setupMsg", "");
       afterUnlock();
       msg("homeMsg", "Key created and locked. Keep the downloaded backup file and its password safe.");
@@ -3120,6 +3125,7 @@ var JT = (function () {
   };
 
   $("restore").onclick = async function () {
+    const attempt = lockGeneration;
     var f = $("restoreFile").files[0], pass = $("restorePass").value;
     if (!f) return msg("setupMsg", "Choose your backup file first.", true);
     if (pass.length < 12) return msg("setupMsg", "Enter the password (at least 12 characters).", true);
@@ -3130,6 +3136,7 @@ var JT = (function () {
       else pkcs8 = JT.unb64(text); // licence-private.key from the Mac tool
       await JT.importPrivate(pkcs8, false); // reject anything that isn't a P-256 key
       await createVault(pkcs8, pass);
+      if (attempt !== lockGeneration || document.hidden) return lock();
       $("restorePass").value = ""; $("restoreFile").value = "";
       msg("setupMsg", "");
       afterUnlock();
@@ -3138,7 +3145,101 @@ var JT = (function () {
   };
 
   // ---- lock / unlock, with a growing wait after wrong passwords
+// Same helper on both standalone pages. Only the authenticator PRF can open this local envelope.
+function deviceUnlock(scope, verify, submit) {
+  const el = id => document.getElementById(id);
+  const slot = 'jt-unlock-v1-' + scope;
+  const random = n => crypto.getRandomValues(new Uint8Array(n));
+  const bytes = s => new TextEncoder().encode(s);
+  const encode = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+  const decode = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const aad = bytes(location.origin + '/' + slot);
+  let generation = 0, pending;
+  function update() {
+    const enabled = !!localStorage.getItem(slot);
+    el('faceOpen').hidden = !enabled;
+    el('faceOff').hidden = !enabled;
+    el('faceSetup').hidden = enabled;
+  }
+  function reset() {
+    generation++;
+    pending?.abort();
+    el('faceSecret').value = '';
+    el('faceStatus').textContent = el('faceError').textContent = '';
+  }
+  function remove() { reset(); localStorage.removeItem(slot); update(); }
+  async function perform(setup) {
+    if (pending || document.hidden) return;
+    const g = generation, controller = pending = new AbortController();
+    const status = el(setup ? 'faceStatus' : 'faceError');
+    const check = () => { if (document.hidden || generation !== g) throw Error(); };
+    status.textContent = '';
+    try {
+      let record, result, secret;
+      if (setup) {
+        secret = el('faceSecret').value;
+        el('faceSecret').value = '';
+        if (!secret) { status.textContent = 'Enter your current sign-in details first.'; return; }
+        const salt = random(32);
+        const credential = await navigator.credentials.create({signal:controller.signal, publicKey:{
+          rp:{name:'JobTrack MasterApp'}, user:{id:random(32),name:'JobTrack '+scope,displayName:'JobTrack '+scope},
+          challenge:random(32),pubKeyCredParams:[{type:'public-key',alg:-7}],
+          authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},
+          extensions:{prf:{eval:{first:salt}}}
+        }});
+        check();
+        record = {id:encode(credential.rawId),salt:encode(salt)};
+        result = credential.getClientExtensionResults().prf?.results?.first;
+      } else record = JSON.parse(localStorage.getItem(slot));
+      if (!result) {
+        const assertion = await navigator.credentials.get({signal:controller.signal,publicKey:{
+          challenge:random(32),userVerification:'required',
+          allowCredentials:[{type:'public-key',id:decode(record.id),transports:['internal']}],
+          extensions:{prf:{eval:{first:decode(record.salt)}}}
+        }});
+        check();
+        result = assertion.getClientExtensionResults().prf?.results?.first;
+      }
+      if (!result || result.byteLength !== 32) throw Error();
+      const key = await crypto.subtle.importKey('raw',result,'AES-GCM',false,['encrypt','decrypt']);
+      check();
+      if (setup) {
+        if (!await verify(secret)) { status.textContent = 'Incorrect sign-in details. Unlock was not enabled.'; return; }
+        const iv = random(12);
+        const box = await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,bytes(secret));
+        check();
+        localStorage.setItem(slot,JSON.stringify({...record,iv:encode(iv),box:encode(box)}));
+        update();
+        status.textContent = 'Passkey unlock enabled here.';
+      } else {
+        const data = await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(record.iv),additionalData:aad},key,decode(record.box));
+        check();
+        submit(new TextDecoder().decode(data));
+      }
+    } catch {
+      if (g === generation) status.textContent = 'Passkey cancelled or unavailable. Use your usual sign-in.';
+    } finally { pending = null; }
+  }
+  el('faceOpen').onclick = () => perform(false);
+  el('faceEnable').onclick = () => perform(true);
+  el('faceOff').onclick = remove;
+  if (window.isSecureContext && window.PublicKeyCredential && navigator.credentials) {
+    update();
+    el('facePanel').hidden = false;
+  }
+  return {reset,remove};
+}
+
+  let lockGeneration = 0;
+  const face = deviceUnlock('dashboard',async pass => {
+    if (!S) return false;
+    try {
+      const raw = await unseal(await derive(pass,JT.unb64(vault.salt),vault.iterations),vault.key);
+      raw.fill(0); return true;
+    } catch { return false; }
+  },pass => { $("unlockPass").value = pass; unlock(); });
   async function unlock() {
+    const attempt = lockGeneration;
     var pass = $("unlockPass").value;
     var fails = +localStorage.getItem("jobtrack-owner-fails") || 0, until = +localStorage.getItem("jobtrack-owner-wait") || 0;
     if (Date.now() < until) return msg("lockMsg", "Too many wrong tries. Wait " + Math.ceil((until - Date.now()) / 1000) + " seconds.", true);
@@ -3161,7 +3262,9 @@ var JT = (function () {
         if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
       }
       pkcs8.fill(0);
-      S = { aes: aes, priv: priv, opener: opener, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [], hub:vault.workspace ? dec(await unseal(aes,vault.workspace)) : blankHub() };
+      const opened = { aes: aes, priv: priv, opener: opener, devices: vault.devices ? dec(await unseal(aes, vault.devices)) : [], hub:vault.workspace ? dec(await unseal(aes,vault.workspace)) : blankHub() };
+      if (document.hidden || attempt !== lockGeneration) return;
+      S = opened;
       localStorage.removeItem("jobtrack-owner-fails"); localStorage.removeItem("jobtrack-owner-wait");
       $("unlockPass").value = ""; msg("lockMsg", "");
       afterUnlock();
@@ -3187,6 +3290,7 @@ var JT = (function () {
   function pinDevice(p) { return sha("jobtrack-pin-device:" + p.vsalt); }
   function pinMode(on) { show("pinBox", on); show("passBox", !on); show("pinLocked", false); msg("pinMsg", ""); }
   async function pinOpen(op) {
+    const attempt = lockGeneration;
     var p = JSON.parse(localStorage.getItem(PIN_KEY) || "null"), pin = $("unlockPin").value;
     if (!p || !regUrl()) return pinMode(false);
     if (!/^[0-9]{6}$/.test(pin)) return msg("pinMsg", "Type your 6-digit PIN.", true);
@@ -3201,7 +3305,9 @@ var JT = (function () {
       if (r.error === "no_code") return msg("pinMsg", "That code has expired. Email a new one.", true);
       if (!r.share) return msg("pinMsg", "Couldn't check the PIN (" + (r.error || r.status) + "). Use your password instead.", true);
       var aes = await derive(pin + ":" + r.share, JT.unb64(p.ksalt), 100000);
-      $("unlockPass").value = new TextDecoder().decode(await unseal(aes, p.pass));
+      const decoded = new TextDecoder().decode(await unseal(aes, p.pass));
+      if (document.hidden || attempt !== lockGeneration) return;
+      $("unlockPass").value = decoded;
       $("unlockPin").value = ""; $("pinCode").value = ""; msg("pinMsg", "");
       await unlock();
       if (S) pinMode(true);
@@ -3238,6 +3344,7 @@ var JT = (function () {
   $("unlockPass").onkeydown = function (e) { if (e.key === "Enter") unlock(); };
 
   function lock() {
+    lockGeneration++; face.reset();
     stopScan();
     for (const id of ["leadEditor","shopEditor"]) if($(id).open) $(id).close();
     serverShops=[]; accountsView=null; activeProfile=null; editingLead=null; reportsLoaded=false; fetchedAt=0;
@@ -3255,11 +3362,11 @@ var JT = (function () {
     if (vault) { views("vLock"); pinMode(!!localStorage.getItem("jobtrack-owner-pin") && !!regUrl()); }
   }
   $("lockBtn").onclick = lock;
-  var hiddenAt = 0;
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) hiddenAt = Date.now();
-    else { if (S && Date.now() - hiddenAt > AUTO_LOCK_MS) lock(); checkUpdate(); }
+    if (document.hidden) lock(); else setTimeout(checkUpdate,150);
   });
+  window.addEventListener("pagehide",lock);
+  window.addEventListener("pageshow",event=>{if(event.persisted)lock();});
   // A Home Screen app resumes from memory and never reloads itself, so look for a newer published page whenever it comes
   // back, and reload only while locked with nothing typed (data and PIN live in IndexedDB/localStorage and survive a reload).
   var reloading=false;
@@ -4436,12 +4543,12 @@ var JT = (function () {
   $("wipe").onclick = async function () {
     if (!confirm("Remove your key and device list from this phone? Only do this if you have both backup files.")) return;
     await writeQueue.catch(()=>{}); await store("readwrite", function (s) { s.delete("main"); return s.delete("vault"); });
-    vault = null; S = null; lock(); show("legacyNote", false); views("vSetup"); msg("setupMsg", "Removed from this phone.");
+    face.remove(); vault = null; S = null; lock(); show("legacyNote", false); views("vSetup"); msg("setupMsg", "Removed from this phone.");
   };
 
   show("masterReturn",location.pathname==="/master/codes");
   show("ownerOrigin",location.pathname==="/master/codes");
-  load().then(checkUpdate);
+  load().then(()=>setTimeout(checkUpdate,350));
 })();
 </script>
 </body>
