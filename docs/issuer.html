@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-gl7BukLRmCTzHiUNGoxFCuaFr9Di6FB81KBP4u8U5mI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-QKf+65DzKnm4TKLytdgBGyP1E227WGu3l7EkV8cLX8k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -3345,6 +3345,9 @@ function deviceUnlock(scope, verify, submit) {
 
   function lock() {
     lockGeneration++; face.reset();
+    const closing = session, endpoint = sessionEndpoint;
+    session = ""; sessionEndpoint = "";
+    if (closing) closeSession(endpoint, closing);
     stopScan();
     for (const id of ["leadEditor","shopEditor"]) if($(id).open) $(id).close();
     serverShops=[]; accountsView=null; activeProfile=null; editingLead=null; reportsLoaded=false; fetchedAt=0;
@@ -3355,7 +3358,7 @@ function deviceUnlock(scope, verify, submit) {
     S = null; current = null; session = ""; shopId = ""; controls = []; prefill = null;
     $("shAccess").innerHTML = ""; $("shTitle").textContent = ""; $("shExtra").textContent = ""; show("shLinkBox", false);
     document.querySelectorAll("input:not([type=file]):not([type=checkbox]), textarea").forEach(function (i) { i.value = ""; });
-    ["dTitle", "dShop", "dChips", "dHist"].forEach(function (id) { $(id).textContent = ""; });
+    ["dTitle", "dShop", "dChips", "dHist", "dCodes", "dPaidMonth", "homeMsg", "shMsg", "codeMsg", "unlockMsg", "devMsg", "safeMsg"].forEach(function (id) { $(id).textContent = ""; });
     ["dResult", "dUResult"].forEach(function (id) { show(id, false); });
     reports = []; ["pList", "alList", "bTodo"].forEach(function (id) { $(id).innerHTML = ""; });
     $("bList").innerHTML = ""; $("list").innerHTML = ""; $("oList").innerHTML = ""; $("oSummary").textContent = ""; show("shops", false);
@@ -3734,18 +3737,36 @@ function deviceUnlock(scope, verify, submit) {
 
   // ---- one shop on the sync server: access, users, details and card payments (was the separate master app)
   var session = "", shopId = "", shopRev = 0, controls = [], prefill = null;
+  var sessionEndpoint = "";
+  function closeSession(base, credential) {
+    if (!base || !credential) return;
+    fetch(base + "/v1/master/session", {method:"DELETE",keepalive:true,credentials:"omit",
+      redirect:"error",headers:{authorization:"Bearer " + credential}}).catch(()=>{});
+  }
   async function admin(path, method, body, again) {
+    const owner = S, endpoint = srvUrl();
+    const active = () => owner && S === owner && endpoint === srvUrl();
+    if (session && sessionEndpoint !== endpoint) {
+      closeSession(sessionEndpoint, session);
+      session = ""; sessionEndpoint = "";
+    }
     if (!S) throw new Error("Locked.");
     if (!session) {
-      var r = await fetch(srvUrl() + "/v1/master/owner-session", { method: "POST", headers: { authorization: await signed("jobtrack-owner:1:", "master-session") }, cache: "no-store" });
+      const signature = await signed("jobtrack-owner:1:", "master-session");
+      if (!active()) throw Error("Locked.");
+      var r = await fetch(endpoint + "/v1/master/owner-session", { method: "POST", headers: { authorization: signature }, cache: "no-store" });
       if (r.status === 404) throw new Error("Your sync server needs updating before this page can control shops.");
       if (!r.ok) throw new Error(r.status === 401 ? "Your sync server didn't accept this phone's key." : "Sync server error " + r.status + ".");
-      var t = (await r.json()).token; if (!S) throw new Error("Locked."); session = t;
+      var t = (await r.json()).token;
+      if (!active()) { closeSession(endpoint,t); throw Error("Locked."); }
+      session = t; sessionEndpoint = endpoint;
     }
     var headers = { authorization: "Bearer " + session }; if (body !== undefined) headers["content-type"] = "application/json";
-    var res = await fetch(srvUrl() + path, { method: method || "GET", headers: headers, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body) });
+    var res = await fetch(endpoint + path, { method: method || "GET", headers: headers, cache: "no-store", body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!active()) throw Error("Locked.");
     if (res.status === 401 && !again) { session = ""; return admin(path, method, body, true); }
     var out = res.status === 204 ? {} : await res.json().catch(function () { return {}; });
+    if (!active()) throw Error("Locked.");
     if (!res.ok) throw new Error(out.message || "Sync server error " + res.status + ".");
     return out;
   }
@@ -3823,7 +3844,7 @@ function deviceUnlock(scope, verify, submit) {
   $("saveSrv").onclick = function () {
     var v = $("srvUrl").value.trim().replace(/\/+$/, "");
     if (v && !/^https:\/\/[^\s/]+$/.test(v)) return msg("setMsg", "Use the server's https address, with nothing after the name.", true);
-    if(srvUrl()!==v){serverShops=[];session="";$("oList").replaceChildren();$("oSummary").textContent="";} if (v) localStorage.setItem(SRV_KEY, v); else localStorage.removeItem(SRV_KEY);
+    if(srvUrl()!==v){closeSession(sessionEndpoint,session);sessionEndpoint="";serverShops=[];session="";$("oList").replaceChildren();$("oSummary").textContent="";} if (v) localStorage.setItem(SRV_KEY, v); else localStorage.removeItem(SRV_KEY);
     msg("setMsg", v ? "Saved. Your shops overview shows on the home screen." : "Sync server overview turned off on this phone.");
   };
   $("refresh").onclick = function () { refreshOnline(false); refreshServer(false); };
