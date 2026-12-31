@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-QKf+65DzKnm4TKLytdgBGyP1E227WGu3l7EkV8cLX8k='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-62rL4JrgFMkugj5VY6bVE0YomiV2PdTact5bhbK+86o='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -104,6 +104,7 @@ h2.head{display:flex;align-items:center;gap:.5rem;font-size:.75rem;text-transfor
 .metrics small,.hubLine small{display:block;font-size:.8rem;margin-top:.15rem}
 .hubLine{margin:.48rem 0;background:var(--surf);font-size:.94rem}
 .hubLine b{display:block}.hubLink,summary{color:#ffab83;font-weight:650;text-decoration:none;cursor:pointer}
+a.sendNow{display:block;text-align:center;text-decoration:none;background:var(--grad);color:#fff;border-radius:14px;padding:1rem;margin:.65rem 0;box-shadow:0 8px 24px rgba(255,79,123,.25)}a.sendNow b{display:block;font-size:1.25rem}a.sendNow small{display:block;color:#fff;margin-top:.25rem}a.sendNow:focus-visible{outline:2px solid var(--ink)}
 .hubLink{display:flex;align-items:center;justify-content:center;font-size:.9rem;text-align:center}
 .metrics button:hover,.hubLine:is(button):hover,.hubLink:hover{border-color:var(--accent)}
 dialog{color:var(--ink);background:var(--surf);border:1px solid #414653;border-radius:22px;padding:1.2rem;width:min(32rem,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
@@ -199,7 +200,7 @@ dialog textarea{width:100%}dialog h2{margin-top:1rem}
 
 <div id="vHome" class="hidden" data-tab="today">
 <div data-pane="today">
-<div id="hubOverview"><h2 class="head">Dashboard</h2><small id="hubStamp"></small><div id="hubMetrics" class="metrics"></div><div id="hubActions"></div></div>
+<div id="hubOverview"><h2 class="head">Dashboard</h2><small id="hubStamp"></small><div id="hubControls"><a class="sendNow" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=fire" target="_blank" rel="noopener noreferrer"><b>✉ Send 10 emails ↗</b><small>Opens the review screen. Nothing sends until you confirm.</small></a><div class="hubPair"><button class="ghost" type="button" data-press="goAdd">Add device</button><button class="ghost" type="button" data-press="goBulk">Monthly codes</button><button class="ghost" type="button" data-press="leadNew">Add prospect</button><button class="ghost" type="button" data-press="tabShops">Manage shops</button><button class="ghost" type="button" data-press="tabDevices">Manage devices</button><button class="ghost" type="button" data-press="tabRevenue">Payments</button><button class="ghost" type="button" data-press="refresh">Refresh data</button><button class="ghost" type="button" data-press="goSettings">Settings and backup</button></div></div><div id="hubMetrics" class="metrics"></div><div id="hubActions"></div><section><h2>Next renewals</h2><div id="hubRenewals"></div></section></div>
 <section id="brief" class="brief" aria-live="polite">
 <small id="bDate"></small>
 <h2 id="bHead"></h2>
@@ -288,12 +289,13 @@ dialog textarea{width:100%}dialog h2{margin-top:1rem}
 </div>
 <div data-pane="outreach">
 <h2 class="head">Outreach</h2>
-<div id="funnel" class="metrics"></div>
 <section><h2>Campaigns</h2>
-<div class="hubPair"><a class="hubLink" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=load" target="_blank" rel="noopener noreferrer">Load magazine ↗</a><a class="hubLink" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=fire" target="_blank" rel="noopener noreferrer">Review batch ↗</a></div>
+<a class="sendNow" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=fire" target="_blank" rel="noopener noreferrer"><b>✉ Send 10 emails ↗</b><small>Opens the review screen. Nothing sends until you confirm.</small></a>
+<a class="hubLink" href="https://script.google.com/macros/s/AKfycbyVx_QAWeKtnv5TpHlQj4sC1GzVkpBLdO1bFmdoC72fy7yn-Od8ZK7ekh4bQ9_KZW4q/exec?view=load" target="_blank" rel="noopener noreferrer">Load the next batch first ↗</a>
 <p><small>Sending and Gmail opt-outs stay in the private campaign tool. Review every batch there. This tracker never sends mail. Import campaign results here. For new opt-outs, download the list and apply it in the campaign tool before sending.</small></p>
 <details><summary>Import prospects or campaign results</summary><p>Choose a campaign results JSON, a JobTrack prospects CSV or a file with Business, Email, Stage and Follow-up columns. Matching addresses are merged. Opt-outs take priority.</p>
 <input type="file" id="leadFile" accept=".csv,.json,text/csv,application/json" aria-label="Prospect CSV"><button id="loadLeads" class="ghost">Import contacts</button></details><button class="ghost" id="blockExport">Download opt-outs</button><p id="campaignInfo" role="status"></p></section>
+<div id="funnel" class="metrics"></div>
 <section><h2>Prospects</h2><div class="hubPair"><input id="leadSearch" placeholder="Search prospects" aria-label="Search prospects"><select id="leadFilter" aria-label="Filter prospects"><option value="">All stages</option><option value="due">Due today or overdue</option></select></div>
 <button id="leadNew">Add prospect</button><p class="msg" id="leadMsg" role="status"></p><div id="leadRows"></div><button id="leadMore" class="ghost hidden">Show more</button></section>
 </div>
@@ -3351,7 +3353,7 @@ function deviceUnlock(scope, verify, submit) {
     stopScan();
     for (const id of ["leadEditor","shopEditor"]) if($(id).open) $(id).close();
     serverShops=[]; accountsView=null; activeProfile=null; editingLead=null; reportsLoaded=false; fetchedAt=0;
-    ["aList","aSummary","bsLines","purgeList","activityRows","leadRows","hubMetrics","hubActions","moneyRows","profileTitle","profileDevices","profileEvents","planInfo","funnel","resetMsg","remoteMsg","leadMsg","hubStamp","backupHealth","bsShops","bsPaying","bsMrr","bHead","bSub"].forEach(id=>$(id).replaceChildren());
+    ["aList","aSummary","bsLines","purgeList","activityRows","leadRows","hubMetrics","hubActions","hubRenewals","moneyRows","profileTitle","profileDevices","profileEvents","planInfo","funnel","resetMsg","remoteMsg","leadMsg","hubStamp","backupHealth","bsShops","bsPaying","bsMrr","bHead","bSub"].forEach(id=>$(id).replaceChildren());
     $("bsDl").onclick=null; $("leadFile").value=""; $("leadFilter").value="";
     show("accts",false);show("bstats",false);show("ecodes",false);$("ecList").replaceChildren();
     $("safeList").replaceChildren();$("dQr").removeAttribute("src");$("dUQr").removeAttribute("src");$("campaignInfo").textContent="";$("purgeSummary").textContent="";$("adminLink").removeAttribute("href");tab="today";$("vHome").dataset.tab=tab;
@@ -3920,6 +3922,11 @@ function deviceUnlock(scope, verify, submit) {
     metric(box,"New in 7 days",val(fresh.length),go("shops")); metric(box,"Payment issues",val(due.length),go("revenue"));
     metric(box,"Open reports",regUrl()&&!reportsLoaded?"—":reports.length,go("problems"));
     metric(box,"Follow-ups due",tasks.length,()=>filterLeads("due"));
+    metric(box,"Devices",S.devices.length,go("devices"));
+    ["Prospect","Sent","Replied","Won"].forEach(s=>metric(box,s==="Prospect"?"Not yet contacted":s,leads.filter(l=>l.stage===s).length,()=>filterLeads(s)));
+    var renew=$("hubRenewals"), next=a.filter(x=>(x.plan||{}).until>=now).sort((x,y)=>x.plan.until-y.plan.until).slice(0,5);
+    renew.replaceChildren(); next.forEach(x=>line(renew,x.name||x.account,planText(x),()=>profile(x)));
+    if(!next.length) line(renew,"No upcoming renewals",n?"Nothing is due to renew.":"Waiting for account data");
     $("hubStamp").textContent=n?"Accounts updated "+when(fetchedAt):regUrl()?"Waiting for account data":"Connect the registry in Settings to see live figures.";
     if(n) {
       line(money,"£"+stats.mrr+" estimated per month",stats.paying+" active paid plans · "+trial.length+" on trial · "+due.length+" payment issues");
@@ -4110,6 +4117,7 @@ function deviceUnlock(scope, verify, submit) {
   $("goBulk").onclick = function () { $("bMonth").value = ukMonth(+new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric" }).format(new Date()) >= 20 ? 1 : 0); $("bList").innerHTML = ""; msg("bulkMsg", ""); views("vBulk"); };
   function setTab(t) { stopScan(); tab = t; $("vHome").dataset.tab = t; msg("homeMsg", ""); renderHome(); }
   ["today", "problems", "devices", "shops", "outreach", "revenue"].forEach(function (t) { $("tab" + t.charAt(0).toUpperCase() + t.slice(1)).onclick = function () { setTab(t); }; });
+  $("hubControls").querySelectorAll("[data-press]").forEach(function (b) { b.onclick = function () { if (b.dataset.press === "leadNew") setTab("outreach"); $(b.dataset.press).click(); }; });
   $("goSettings").onclick = function () { overview(); $("pub").value = vault.pub; $("regUrl").value = regUrl(); $("srvUrl").value = srvUrl(); msg("setMsg", ""); msg("safeMsg", ""); views("vSettings"); renderSafe(); };
 
   // ---- add
