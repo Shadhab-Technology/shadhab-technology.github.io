@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-SNpx5ACgNd89Zy+mDGFy9C09CmnQ45fv3bwE/NMGF+4='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y2vnc8xKrA7OIK7jOpGNx2GmCmcaSnCHYBwGmzA3ucg=' 'sha256-ddeTzRylZ4FI+j0JeDqHZ3ErHqvaslWkja28DpqC9/M=' 'sha256-wIgNX46ccmhKZwtmO0+2iNqsFkyiOUSnkijs8qEFx1c=' 'sha256-twnjlOzQvNtHZX82xsT0jF/4wK5OtG6zzvejNTKEMlU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -298,6 +298,7 @@ dialog textarea{width:100%}dialog h2{margin-top:1rem}
 <h2>Magazines</h2><div id="magList"></div><button type="button" class="ghost" id="magRefresh">Refresh magazines</button>
 
 <p><small>Sending runs in your Magazine script, with its opt-out and daily limit checks. Load new businesses and apply opt-outs in the campaign tool before sending. Import campaign results here.</small></p>
+<p>Existing magazines use SY Technologies Gmail. Review and confirm each batch before sending.</p>
 <p><strong>Dry cleaner pilot · sending paused</strong></p>
 <p>One introduction per business. No follow-ups. Review replies before sending. Sync checks Gmail and JobTrack Inbox. Sender verification is pending.</p>
 <details><summary>Shared blocklist</summary><p>Import a Business, Email, Stage CSV from either inbox or the provider. Use Opt-out, Complaint, Hard bounce or Business objection. Business objections also block matching business names. Review aliases manually. Export the combined list before contact.</p>
@@ -4209,7 +4210,7 @@ function deviceUnlock(scope, verify, submit) {
     return (hub().blockedDomains||[]).some(d=>domain===d||domain.endsWith("."+d));
   }
   let checkingMail=false;
-  async function checkMail(){
+  async function checkMail(batch=[]){
     if(!S||checkingMail)return false;
     const mine=S, previous=hub().inboxKey, supplied=$("inboxKey").value.trim();
     const key=supplied||previous;
@@ -4229,7 +4230,7 @@ function deviceUnlock(scope, verify, submit) {
         events.push(...inbox.value.events);
         hub().inboxKey=key;
         notes.push(inbox.value.complete?"JobTrack checked":"JobTrack review required");
-      }else notes.push(key?"JobTrack unavailable":"Pair JobTrack Inbox");
+      }else notes.push(key?"JobTrack unavailable":"Gmail only · JobTrack Inbox not paired");
       let complete=false;
       if(hub().magazine){
         const blocks=new Set(hub().leads.filter(l=>l.stage==="Unsubscribed").map(l=>l.email));
@@ -4243,7 +4244,9 @@ function deviceUnlock(scope, verify, submit) {
           for(const a of gmail.blocks)if(a.includes("@"))events.push([a,"blocked"]);
           for(const row of hub().leads)if(domainBlocked(row.email))events.push([row.email,"blocked"]);
           notes.push("Gmail checked");
-          complete=inbox.status==="fulfilled"&&inbox.value.complete;
+          // The existing Gmail magazine can operate before the optional inbox is paired.
+          // Once paired, require both checks even when one service is down.
+          complete=!key||(inbox.status==="fulfilled"&&Array.isArray(inbox.value.events)&&inbox.value.complete===true);
         }catch{if(S!==mine)return;notes.push("Gmail unavailable")}
       }else notes.push("Connect Gmail");
       let changes=0;
@@ -4253,7 +4256,7 @@ function deviceUnlock(scope, verify, submit) {
         let row=hub().leads.find(l=>l.email===email);
         const block=/^(opted_out|opt-out|unsubscribed|complaint|blocked|hard bounce|bounced|suppressed)$/i.test(state);
         if(!block&&!/^(sent|replied)$/i.test(state))continue;
-        if(!row&&!block&&state!=="Replied")continue;
+        if(!row&&!block&&state!=="Replied"&&!(Array.isArray(batch)&&batch.some(x=>String(x[1]).trim().toLowerCase()===email)))continue;
         if(!row){row={email,name:email,stage:"Prospect",sent:"",notes:"",due:""};hub().leads.push(row)}
         if(row.stage==="Unsubscribed")continue;
         const next=block?"Unsubscribed":/^replied$/i.test(state)?"Replied":"Sent";
@@ -4287,12 +4290,12 @@ function deviceUnlock(scope, verify, submit) {
       if (!r.token) return;
       var label = el("label", "check"), tick = el("input"), go = el("button", null, "✉ Fire " + r.rows.length);
       tick.type = "checkbox"; go.type = "button"; go.disabled = true;
-      label.appendChild(tick); label.appendChild(el("span", null, "I've checked these businesses can be emailed"));
+      label.appendChild(tick); label.appendChild(el("span", null, "I've checked these businesses can be emailed from SY Technologies Gmail"));
       tick.onchange = function () { go.disabled = !tick.checked; };
       go.onclick = async function () {
         go.disabled=true;
-        if(!(await checkMail())||S!==mine||!tick.checked||r.rows.some(x=>domainBlocked(x[1])||hub().leads.some(l=>l.email===String(x[1]).trim().toLowerCase()&&(l.stage!=="Prospect"||l.sent)))){
-          if(S===mine)msg("magMsg","Paused. Check both inboxes, prior contacts and blocked addresses.",true);
+        if(!(await checkMail(r.rows))||S!==mine||!tick.checked||r.rows.some(x=>domainBlocked(x[1])||hub().leads.some(l=>l.email===String(x[1]).trim().toLowerCase()&&(l.stage!=="Prospect"||l.sent)))){
+          if(S===mine)msg("magMsg","Paused. Check connected inboxes, prior contacts and blocked addresses.",true);
           return;
         }
         magRun({action:"confirm", token:r.token, eligible:true});
